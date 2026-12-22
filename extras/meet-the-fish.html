@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meet the fish</title>
+<meta name="claude:search" content="An interactive 3D lineup of five friendly cartoon fish for a virtual fish tank: goldfish, puffer, angelfish, catfish and a school of tetras. Turn them around, open a close-up, say hello, and switch between a soft toy look and a storybook ink look. Toon-shaded cartoon aquarium character sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17354a;--paper:#fff8e8;--coral:#ff6f4e;--water:#57c5cd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--water);color:var(--ink);font:500 17px/1.45 Grandstander,"Trebuchet MS",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:fixed;top:18px;left:24px;right:24px;pointer-events:none}
+h1{margin:0;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05}
+header p{margin:4px 0 0}
+#tags button{position:fixed;left:0;top:0;padding:4px 16px;border-radius:22px;background:var(--paper);font-weight:700;white-space:nowrap}
+#tags button:hover{background:#fff}
+#bar{position:fixed;left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:center;background:var(--paper);border-radius:26px;padding:10px 12px}
+#who{flex:1 1 100%;text-align:center;padding:0 8px}
+#who h2{margin:0;font-size:24px;line-height:1.1;font-weight:800}
+#who p{margin:2px 0 0;font-size:16px}
+.row{display:flex;gap:6px}
+.row button{padding:4px 16px;border-radius:18px;background:#d9efec;font-weight:700}
+.row button:hover{background:#c5e6e2}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#hello{background:var(--coral);color:#2b0d05}
+#hello:hover{background:#ff8568}
+#msg{position:fixed;inset:40% 24px auto;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Five kinds of cartoon fish swimming in a sunny tank"></canvas>
+<header><h1>Meet the fish</h1><p id="tip">Drag to turn them. Pick one for a close-up.</p></header>
+<p id="msg">Filling the tank…</p>
+<nav id="tags" aria-label="Fish"></nav>
+<div id="bar">
+  <div id="who" hidden aria-live="polite"><h2></h2><p></p></div>
+  <div class="row" id="acts" hidden>
+    <button id="hello">Say hello</button><button id="next">Next fish</button><button id="all">See all</button>
+  </div>
+  <div class="row" role="group" aria-label="Art style">
+    <button data-s="0" aria-pressed="true">Soft toy</button><button data-s="1" aria-pressed="false">Storybook</button>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script type="module">
+let THREE;
+const $=s=>document.querySelector(s), msg=$('#msg');
+try{ THREE=await import('three'); }catch(e){ msg.textContent='The 3D library could not load. Check your connection and reload.'; throw e; }
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true}); }catch(e){ msg.textContent='This browser has 3D graphics turned off, so the fish cannot be drawn.'; throw e; }
+// Colours are authored directly in screen space, so skip colour conversion.
+THREE.ColorManagement.enabled=false;
+renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches?.25:1;
+const V=(x,y,z=0)=>new THREE.Vector3(x,y,z), C=h=>new THREE.Color(h);
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,1,.5,80);
+
+/* ---------- shared look ---------- */
+const G={uStyle:{value:0},uTime:{value:0},uPx:{value:.001},uDpr:{value:1}};
+const vert=/*glsl*/`
+uniform float uAmp,uPh,uL,uTime,uPx,uStyle;
+varying vec3 vN,vP,vV; varying vec2 vUv;
+void main(){
+  vec3 p=position; vP=p; vUv=uv;
+  #ifdef BEND
+    float w=clamp((uL*.45-p.x)/(uL*2.2),0.,1.);
+    p.z+=uAmp*w*w*sin(uPh+p.x*1.7/uL);
+  #endif
+  #ifdef PLANT
+    p.x+=sin(uTime*.9+uPh+p.y*.9)*.09*p.y;
+  #endif
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  vN=normalize(normalMatrix*normal);
+  #ifdef OUTLINE
+    float px=mix(2.1,3.6+1.2*sin(position.x*7.+position.y*9.),uStyle);
+    mv.xyz+=vN*px*uPx*-mv.z;
+  #endif
+  vV=mv.xyz; gl_Position=projectionMatrix*mv;
+}`;
+const patterns={
+flat:`return uCol;`,
+fin:`float r=smoothstep(.30,.5,abs(fract(vUv.x*uRays)-.5))*smoothstep(1.,.75,vUv.y);
+  return mix(mix(uCol,uCol2,smoothstep(.62,.66,vUv.y)),uCol*vec3(.82,.72,.82),r*.55);`,
+goldfish:`vec3 c=mix(uCol,uCol2,1.-smoothstep(-.27,-.24,p.y+.05*sin(p.x*7.)));
+  vec2 q=vec2(p.x*7.5,p.y*6.5); q.x+=.5*mod(floor(q.y),2.); vec2 f=vec2(fract(q.x)-.5,fract(q.y)-.5);
+  float s=smoothstep(.07,.03,abs(length(f+vec2(.25,0.))-.55))*step(f.x,.0);
+  return mix(c,c*vec3(.93,.78,.72),s*smoothstep(.22,.05,p.x)*smoothstep(-.8,-.6,p.x)*step(-.22,p.y));`,
+puffer:`vec3 c=mix(uCol,uCol2,1.-smoothstep(-.13,-.10,p.y+.05*sin(p.x*6.+1.)));
+  vec4 s[8]=vec4[8](vec4(.12,.72,.30,.15),vec4(-.25,.62,.45,.12),vec4(-.05,.78,-.12,.10),vec4(-.55,.42,.45,.13),vec4(-.38,.72,-.12,.13),vec4(-.10,.38,.74,.11),vec4(.42,.68,-.06,.09),vec4(-.66,.12,.52,.09));
+  float k=0.; for(int i=0;i<8;i++){ k=max(k,1.-smoothstep(s[i].w-.012,s[i].w+.012,length(p-s[i].xyz)));
+    k=max(k,1.-smoothstep(s[i].w-.012,s[i].w+.012,length(p-s[i].xyz*vec3(1.,1.,-1.)))); }
+  return mix(c,vec3(.90,.52,.20),k);`,
+angelfish:`float b=p.x+.10*p.y*p.y; float k=0.;
+  k=max(k,1.-smoothstep(.055,.07,abs(b-.20))); k=max(k,1.-smoothstep(.10,.115,abs(b+.17))); k=max(k,1.-smoothstep(.06,.075,abs(b+.53)));
+  return mix(uCol,uCol2,k);`,
+catfish:`vec3 c=mix(uCol,uCol2,1.-smoothstep(-.17,-.14,p.y+.03*sin(p.x*5.)));
+  vec2 g=vec2(p.x*4.6,atan(p.y,abs(p.z))*3.); vec2 id=floor(g); vec2 h=fract(sin(vec2(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3))))*43758.5);
+  float d=length(fract(g)-.3-.4*h); float k=(1.-smoothstep(.14,.17,d))*step(.35,h.x)*step(.0,p.y)*step(p.x,.55);
+  return mix(c,vec3(.56,.34,.58),k*.75);`,
+tetra:`vec3 c=mix(vec3(1.,.93,.88),uCol,smoothstep(.02,.03,p.y));
+  c=mix(c,vec3(1.,.36,.38),step(p.y,.025)*smoothstep(.06,.04,p.x+p.y*.5));
+  return mix(c,uCol2,1.-smoothstep(.028,.036,abs(p.y-.05+.12*p.x*p.x)));`
+};
+const frag=kind=>/*glsl*/`
+uniform vec3 uCol,uCol2,uCheek; uniform float uStyle,uRays,uCheekR,uDpr,uGloss;
+varying vec3 vN,vP,vV; varying vec2 vUv;
+vec3 pat(vec3 p){ ${patterns[kind]} }
+void main(){
+  #ifdef OUTLINE
+    vec3 c=mix(uCol*vec3(.42,.32,.46),vec3(.10,.12,.22),uStyle);
+  #else
+  vec3 n=normalize(vN), base=pat(vP);
+  float ck=1.-smoothstep(uCheekR*.86,uCheekR,length(vec3(vP.xy,abs(vP.z))-uCheek));
+  base=mix(base,vec3(1.,.50,.50),ck*.62);
+  float l=dot(n,normalize(vec3(-.30,.80,.52)))*.5+.5;
+  float a=smoothstep(.36,.385,l), b=smoothstep(.60,.625,l);
+  vec3 toy=base*mix(vec3(.66,.62,.90),mix(vec3(.88,.85,.98),vec3(1.),b),a);
+  float rim=smoothstep(.70,.74,1.-dot(n,normalize(-vV)))*step(.2,n.y);
+  toy=mix(toy,vec3(1.),rim*.28);
+  float sp=dot(n,normalize(vec3(-.32,.74,.60))); toy=mix(toy,vec3(1.),smoothstep(.968,.974,sp)*uGloss);
+  float s=smoothstep(.43,.437,l);
+  float hatch=smoothstep(.26,.20,abs(fract((gl_FragCoord.x+gl_FragCoord.y)/(8.*uDpr))-.5));
+  vec3 book=mix(base*vec3(.80,.76,.90)-hatch*vec3(.13,.12,.08),base*1.02,s);
+  vec3 c=mix(toy,book,uStyle);
+  #endif
+  c=mix(c,vec3(.36,.77,.80),clamp((-vV.z-26.)/34.,0.,.75)*FOG);
+  gl_FragColor=vec4(c,1.);
+}`;
+const still={uAmp:{value:0},uPh:{value:0},uL:{value:1}};
+function mat(kind,col,o={}){
+  const u={...G,...(o.f||still),uCol:{value:C(col)},uCol2:{value:C(o.col2??col)},uRays:{value:o.rays||0},uCheek:{value:o.cheek||V(99,99,99)},uCheekR:{value:o.cheekR||.01},uGloss:{value:o.gloss??0}};
+  return new THREE.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag(kind),side:o.outline?THREE.BackSide:THREE.FrontSide,
+    defines:{FOG:o.fog?'1.':'0.',...(o.bend&&{BEND:1}),...(o.plant&&{PLANT:1}),...(o.outline&&{OUTLINE:1})}});
+}
+function part(geo,kind,col,o={}){
+  const m=new THREE.Mesh(geo,mat(kind,col,o)); m.frustumCulled=false;
+  if(o.line!==false){ const s=new THREE.Mesh(geo,mat('flat',o.lineCol??col,{...o,outline:true})); s.frustumCulled=false; m.add(s); }
+  return m;
+}
+
+/* ---------- shapes ---------- */
+function geom(pos,uv,idx){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function shape(d){ // smooth body: nose at +x, tail at -x
+  const r=x=>{ const t=Math.min(1,Math.abs(x/d.L)), n=x>0?(d.blunt||2.2):2; let v=Math.pow(1-Math.pow(t,n),1/n);
+    if(x<0){ const k=t*t*(3-2*t); v*=1-(1-(d.tail||.4))*k; } return v; };
+  const cy=x=>(d.lift||0)*Math.pow(Math.max(0,-x/d.L),1.5);
+  const inside=(x,y,z)=>{ const q=r(x); return q>1e-4&&((y-cy(x))/(d.H*q))**2+(z/(d.W*q))**2<1; };
+  return {r,cy,
+    side(x,y){ const q=(y-cy(x))/(d.H*r(x)); return d.W*r(x)*Math.sqrt(Math.max(0,1-q*q)); },
+    front(y,z){ for(let x=d.L;x>-d.L;x-=.004) if(inside(x,y,z)) return x; return 0; },
+    top(x){ return cy(x)+d.H*r(x); }, bot(x){ return cy(x)-d.H*r(x); },
+    geo(){ const N=56,M=48,p=[d.L,0,0],uv=[0,0],ix=[];
+      for(let i=1;i<N;i++){ const x=d.L*Math.cos(Math.PI*i/N), q=r(x);
+        for(let j=0;j<M;j++){ const a=2*Math.PI*j/M; p.push(x,cy(x)+d.H*q*Math.sin(a),d.W*q*Math.cos(a)); uv.push(i/N,j/M); } }
+      const e=p.length/3; p.push(-d.L,cy(-d.L),0); uv.push(1,0);
+      const id=(i,j)=>1+(i-1)*M+j%M;
+      for(let j=0;j<M;j++){ ix.push(0,id(1,j),id(1,j+1)); ix.push(e,id(N-1,j+1),id(N-1,j)); }
+      for(let i=1;i<N-1;i++)for(let j=0;j<M;j++) ix.push(id(i,j),id(i+1,j),id(i+1,j+1), id(i,j),id(i+1,j+1),id(i,j+1));
+      return fixOut(geom(p,uv,ix)); } };
+}
+function fixOut(g){ // make sure faces point outwards
+  const p=g.attributes.position,n=g.attributes.normal; let s=0; g.computeBoundingBox(); const c=g.boundingBox.getCenter(V(0,0));
+  for(let i=0;i<p.count;i++) s+=(p.getX(i)-c.x)*n.getX(i)+(p.getY(i)-c.y)*n.getY(i)+(p.getZ(i)-c.z)*n.getZ(i);
+  if(s<0){ const a=g.index.array; for(let i=0;i<a.length;i+=3){ const t=a[i]; a[i]=a[i+1]; a[i+1]=t; } g.computeVertexNormals(); }
+  return g; }
+function fin(root,edge,T=.05){ // puffy fin between a root curve and an outer edge, in the xy plane
+  const A=new THREE.CatmullRomCurve3(root.map(a=>V(...a))),B=new THREE.CatmullRomCurve3(edge.map(a=>V(...a)));
+  const N=36,M=14,p=[],uv=[],ix=[],map={};
+  const at=(s,i,j)=>{ const rim=i==0||i==N||j==M, k=(rim?0:s)+','+i+','+j; if(k in map) return map[k];
+    const u=(1-Math.cos(Math.PI*i/N))/2, v=Math.sin(Math.PI/2*j/M), a=A.getPoint(u), b=B.getPoint(u);
+    const t=rim?0:T*Math.sqrt(Math.sin(Math.PI*u))*Math.sqrt(1-v*v*v);
+    a.lerp(b,v); p.push(a.x,a.y,a.z+s*t); uv.push(u,v); return map[k]=p.length/3-1; };
+  for(const s of [1,-1])for(let i=0;i<N;i++)for(let j=0;j<M;j++){ const a=at(s,i,j),b=at(s,i+1,j),c=at(s,i+1,j+1),e=at(s,i,j+1); s>0?ix.push(a,b,c,a,c,e):ix.push(a,c,b,a,e,c); }
+  return fixOut(geom(p,uv,ix)); }
+const tube=(pts,r,n=28)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n,r,10);
+function taper(g){ const p=g.attributes.position,u=g.attributes.uv,q=g.parameters.path,o=V(0,0); for(let i=0;i<p.count;i++){ q.getPointAt(u.getX(i),o); const k=1-.75*u.getX(i); p.setXYZ(i,o.x+(p.getX(i)-o.x)*k,o.y+(p.getY(i)-o.y)*k,o.z+(p.getZ(i)-o.z)*k); } return g; }
+const ball=new THREE.SphereGeometry(1,40,28), cap=a=>new THREE.SphereGeometry(1,40,16,0,Math.PI*2,0,a).rotateX(Math.PI/2);
+
+/* ---------- fish ---------- */
+const S={
+goldfish:{L:1,H:.76,W:.64,blunt:2.3,tail:.34,col:'#ff8c2e',col2:'#fff0cf',finCol:'#ffa94d',finTip:'#ffe0a0',iris:'#7a3b12',
+  eye:[.50,.17,.27],mouth:[-.20,.17,.10],cheek:[.55,-.17,.13],amp:.42,speed:4.2,
+  fins:s=>[fin([[-.80,.16],[-.92,0],[-.80,-.16]],[[-1.35,.98],[-1.95,.86],[-1.92,.38],[-1.60,0],[-1.92,-.36],[-1.90,-.82],[-1.32,-.86]],.07),
+    fin([[.22,s.top(.22)-.1],[-.2,s.top(-.2)-.1],[-.62,s.top(-.62)-.08]],[[.10,1.02],[-.32,1.20],[-.86,.92]],.07),
+    fin([[-.22,s.bot(-.22)+.1],[-.60,s.bot(-.6)+.08]],[[-.42,-.98],[-.72,-.98],[-.94,-.68]],.05)],
+  pec:[.08,-.24,.46]},
+puffer:{L:.92,H:.84,W:.84,blunt:2.4,tail:.26,col:'#ffd23f',col2:'#fff6dc',finCol:'#ffb52e',finTip:'#ffe28a',iris:'#1e7f86',
+  eye:[.50,.21,.29],mouth:[-.13,.12,.10],cheek:[.60,-.12,.13],amp:.24,speed:5,nubs:true,
+  fins:s=>[fin([[-.80,.10],[-.86,0],[-.80,-.10]],[[-1.15,.36],[-1.36,.26],[-1.42,0],[-1.36,-.26],[-1.15,-.36]],.06),
+    fin([[-.42,s.top(-.42)-.08],[-.70,s.top(-.7)-.06]],[[-.60,.86],[-.86,.82],[-1.0,.52]],.05)],
+  pec:[-.02,-.12,.40]},
+angelfish:{L:.82,H:.84,W:.34,blunt:1.9,tail:.32,col:'#fff3dc',col2:'#6a5fc0',finCol:'#ffd166',finTip:'#ff9eae',iris:'#4b3aa0',
+  eye:[.44,.10,.20],mouth:[-.13,.09,.07],cheek:[.47,-.15,.09],amp:.26,speed:3.1,
+  fins:s=>[fin([[-.68,.14],[-.76,0],[-.68,-.14]],[[-1.18,.62],[-1.52,.60],[-1.36,.22],[-1.30,0],[-1.36,-.22],[-1.52,-.60],[-1.18,-.62]],.05),
+    fin([[.20,s.top(.2)-.10],[-.2,s.top(-.2)-.1],[-.56,s.top(-.56)-.07]],[[-.05,1.12],[-.55,1.72],[-1.02,1.74],[-.86,1.12],[-.80,.62]],.06),
+    fin([[.10,s.bot(.1)+.10],[-.2,s.bot(-.2)+.1],[-.56,s.bot(-.56)+.07]],[[-.12,-1.12],[-.60,-1.66],[-1.02,-1.66],[-.86,-1.08],[-.80,-.60]],.06)],
+  pec:[.10,-.20,.34]},
+catfish:{L:1.25,H:.50,W:.60,blunt:2.8,tail:.34,lift:.10,col:'#c990c4',col2:'#ffe6e3',finCol:'#a96fb0',finTip:'#dcaedb',iris:'#54307a',
+  eye:[.72,.22,.20],mouth:[-.12,.24,.09],cheek:[.86,-.08,.12],amp:.34,speed:2,lid:.12,whiskers:true,
+  fins:s=>[fin([[-1.05,.22],[-1.15,.10],[-1.05,-.02]],[[-1.55,.56],[-1.86,.44],[-1.92,.10],[-1.86,-.20],[-1.55,-.30]],.06),
+    fin([[.18,s.top(.18)-.08],[-.28,s.top(-.28)-.08]],[[-.02,.86],[-.28,.94],[-.58,.66]],.06),
+    fin([[-.45,s.bot(-.45)+.07],[-.86,s.bot(-.86)+.06]],[[-.62,-.52],[-.88,-.50],[-1.08,-.28]],.05)],
+  pec:[.28,-.20,.46]},
+tetra:{L:.50,H:.23,W:.17,blunt:2.1,tail:.36,col:'#2f62d9',col2:'#7df3ee',finCol:'#ff7d7a',finTip:'#ffc4b8',iris:'#1d3f9c',
+  eye:[.27,.045,.105],mouth:[-.06,.045,.035],cheek:[.29,-.07,.045],amp:.17,speed:8,
+  fins:s=>[fin([[-.42,.06],[-.47,0],[-.42,-.06]],[[-.70,.24],[-.86,.23],[-.72,0],[-.86,-.23],[-.70,-.24]],.025),
+    fin([[.04,s.top(.04)-.03],[-.20,s.top(-.2)-.03]],[[-.04,.35],[-.17,.37],[-.32,.24]],.022),
+    fin([[-.06,s.bot(-.06)+.03],[-.28,s.bot(-.28)+.03]],[[-.16,-.33],[-.28,-.32],[-.38,-.20]],.02)],
+  pec:[.05,-.06,.15]}
+};
+const blackM=()=>mat('flat','#1c2038'), whiteM=()=>mat('flat','#ffffff');
+const geoCache={};
+function makeFish(kind){
+  const d=S[kind], s=shape(d), F={uAmp:{value:d.amp},uPh:{value:Math.random()*6},uL:{value:d.L}};
+  const g=new THREE.Group(), fish={kind,d,F,g,eyes:[],pecs:[],blink:1+Math.random()*3,lid:0};
+  const [ex,ey,er]=d.eye, [cx,cyy,cr]=d.cheek;
+  const K=geoCache[kind]??={body:s.geo(),fins:d.fins(s)};
+  g.add(part(K.body,kind,d.col,{f:F,bend:true,col2:d.col2,cheek:V(cx,cyy,s.side(cx,cyy)),cheekR:cr,gloss:.75}));
+  for(const f of K.fins) g.add(part(f,'fin',d.finCol,{f:F,bend:true,col2:d.finTip,rays:7}));
+  // smile, laid on the face
+  const [my,mw,mc]=d.mouth, pts=[];
+  for(let i=-8;i<=8;i++){ const t=i/8,z=t*mw,y=my+mc*t*t; pts.push(V(s.front(y,z)+er*.02,y,z)); }
+  g.add(part(tube(pts,er*.085),'flat','#5b2338',{line:false}));
+  for(const e of [pts[0],pts.at(-1)]){ const m=new THREE.Mesh(ball,mat('flat','#5b2338')); m.position.copy(e); m.scale.setScalar(er*.11); g.add(m); }
+  for(const z of [1,-1]){
+    // eye: white, iris, pupil, sparkle, eyelid
+    const e=new THREE.Group(); e.position.set(ex,ey,z*s.side(ex,ey)*.84);
+    e.lookAt(e.position.clone().add(V(.62,.10,z*.78))); e.scale.set(er,er*1.08,er*.72);
+    e.add(part(ball,'flat','#ffffff',{lineCol:d.col}));
+    const gaze=new THREE.Group(); e.add(gaze);
+    const add=(p,a,r,m)=>{ const q=new THREE.Mesh(cap(a),m); q.scale.setScalar(r); p.add(q); return q; };
+    add(gaze,.86,1.012,mat('flat',d.iris)); add(gaze,.62,1.024,blackM());
+    const h1=add(gaze,.25,1.038,whiteM()); h1.rotation.set(-.42,-.34*1,0);
+    const h2=add(gaze,.12,1.038,whiteM()); h2.rotation.set(.36,.32,0);
+    const lid=part(new THREE.SphereGeometry(1.075,40,20,0,Math.PI*2,0,Math.PI/2),'flat',d.col,{}); lid.rotation.set(-1.6,0,z*.24); e.add(lid);
+    g.add(e); fish.eyes.push({e,gaze,lid});
+    // side fin
+    const [px,py,pl]=d.pec, q=new THREE.Group(); q.position.set(px,py,z*s.side(px,py)*.95);
+    const pg=K.pec??=fin([[0,pl*.24],[pl*.06,0],[0,-pl*.24]],[[-pl*.72,pl*.42],[-pl*1.12,pl*.10],[-pl*1.05,-pl*.42],[-pl*.55,-pl*.62]],pl*.11);
+    q.add(part(pg,'fin',d.finCol,{col2:d.finTip,rays:5})); g.add(q); fish.pecs.push({q,z});
+    if(d.whiskers) for(const [y,len,up] of [[-.09,1,.30],[-.17,.7,.22]]){
+      const x=s.front(y,up)-.02, w=new THREE.Group(); w.position.set(x,y,z*up);
+      w.add(part(taper(tube([V(0,0),V(len*.13,len*.02,z*len*.09),V(len*.20,-len*.10,z*len*.17),V(len*.17,-len*.25,z*len*.21),V(len*.22,-len*.33,z*len*.25)],.026,40)),'flat','#a96fb0')); g.add(w); (fish.whisk??=[]).push(w); }
+  }
+  if(d.nubs){ // soft rounded bumps, never sharp
+    const nub=new THREE.CapsuleGeometry(.035,.07,6,12), up=V(0,1); fish.nubs=new THREE.Group();
+    for(let i=0;i<46;i++){ const x=1-2*(i+.5)/46, a=i*2.39996; if(x>.42) continue;
+      const X=x*d.L, q=s.r(X), n=V(x*.8,Math.sin(a),Math.cos(a)).normalize(), p=V(X,d.H*q*Math.sin(a),d.W*q*Math.cos(a));
+      if(x<-.75||Math.abs(p.y+.12)<.2&&x<.15&&x>-.25) continue;
+      const m=part(nub,'flat',p.y>-.1?'#ffbf2b':'#ffeab8',{f:F}); m.position.copy(p); m.quaternion.setFromUnitVectors(up,n); fish.nubs.add(m); }
+    g.add(fish.nubs); }
+  return fish;
+}
+const INFO=[
+ ['goldfish','Goldfish','Cheerful and curious. First to greet you, first to inspect anything new.',1.75,-.62],
+ ['puffer','Puffer','Shy but sweet. Puffs up when surprised, then relaxes again.',1.5,-.95],
+ ['angelfish','Angelfish','Calm and graceful. Glides slowly and loves weaving through plants.',2.0,-2.45],
+ ['catfish','Catfish','Always half asleep. Potters along the sand looking for a cosy spot.',1.75,-.62],
+ ['tetra','Tetras','Tiny and playful. They go everywhere together.',1.5,-2.4]];
+const cast=INFO.map(([kind,name,text,size,yaw],i)=>{
+  const root=new THREE.Group(); scene.add(root); const list=[];
+  const spots=kind=='tetra'?[[0,.05,.35],[.95,.45,-.2],[-.9,.38,-.3],[.72,-.52,.1],[-.62,-.50,.3]]:[[0,0,0]];
+  for(const p of spots){ const f=makeFish(kind); f.home=V(...p); f.seed=Math.random()*9; root.add(f.g); list.push(f); }
+  return {kind,name,text,size,yaw,root,list,trick:9,i};
+});
+
+/* ---------- water, sand, plants, bubbles ---------- */
+const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...G,uAsp:{value:1}},
+  vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }`,
+  fragmentShader:`varying vec2 v; uniform float uTime,uAsp; void main(){
+    vec3 c=mix(vec3(.30,.72,.77),vec3(.66,.92,.89),smoothstep(.15,1.05,v.y));
+    float x=(v.x-.5)*uAsp+(v.y-1.)*.42, a=0.;
+    a+=smoothstep(.10,.09,abs(x+.55+.03*sin(uTime*.25))); a+=smoothstep(.045,.035,abs(x+.28+.03*sin(uTime*.2+1.))); a+=smoothstep(.16,.15,abs(x-.32+.04*sin(uTime*.18+2.))); a+=smoothstep(.05,.04,abs(x-.78));
+    c+=a*.055*smoothstep(.1,1.,v.y); gl_FragColor=vec4(c,1.); }`}));
+bg.renderOrder=-10; bg.frustumCulled=false; scene.add(bg);
+const shadows=cast.map(()=>new THREE.Vector4(0,0,1,0));
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(90,60,1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{...G,uSh:{value:shadows}},
+  vertexShader:`varying vec3 w; varying float z; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; p=viewMatrix*p; z=-p.z; gl_Position=projectionMatrix*p; }`,
+  fragmentShader:`varying vec3 w; varying float z; uniform float uTime; uniform vec4 uSh[5];
+  void main(){ vec3 c=vec3(1.,.86,.64); vec2 q=w.xz*1.15; float t=uTime*.35;
+    q+=.55*vec2(sin(q.y*1.3+t),cos(q.x*1.2-t)); q+=.35*vec2(sin(q.y*2.3-t*1.3),cos(q.x*2.1+t));
+    float k=abs(sin(q.x*1.6)*cos(q.y*1.6)); c=mix(c,vec3(1.,.95,.80),smoothstep(.10,.06,k));
+    for(int i=0;i<5;i++){ vec2 d=(w.xz-uSh[i].xy)/vec2(uSh[i].z,uSh[i].z*.55); c=mix(c,c*vec3(.80,.74,.88),smoothstep(1.,.93,length(d))*uSh[i].w); }
+    c=mix(c,vec3(.40,.78,.81),smoothstep(17.,42.,z)); gl_FragColor=vec4(c,1.); }`}));
+scene.add(sand);
+const decor=new THREE.Group(); scene.add(decor);
+function plant(x,z,h,n,col,tip){ for(let i=0;i<n;i++){ const b=(i-(n-1)/2), H=h*(1-.13*Math.abs(b)), w=.17;
+  const g=fin([[-w*.5,0],[w*.5,0]],[[-w-.05+b*.32,H*.55],[b*.42,H],[w+.05+b*.32,H*.55]],.05);
+  const m=part(g,'fin',col,{plant:true,col2:tip,rays:3,fog:true,f:{uAmp:{value:0},uPh:{value:x+i*.7},uL:{value:1}}}); m.position.set(x+b*.16,-.05,z-Math.abs(b)*.12); decor.add(m); } }
+function rock(x,z,r,col){ const m=part(ball,'flat',col,{fog:true}); m.scale.set(r*1.3,r*.8,r); m.position.set(x,r*.25,z); decor.add(m); }
+const bubbles=[]; const bubG=new THREE.SphereGeometry(1,24,16);
+const bubM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`varying vec3 n; void main(){ n=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`varying vec3 n; void main(){ float r=1.-n.z; float a=.16+.62*smoothstep(.55,.62,r); a=max(a,smoothstep(.955,.965,dot(normalize(n),normalize(vec3(-.45,.55,.7))))); gl_FragColor=vec4(vec3(.95,1.,1.),a); }`});
+for(let i=0;i<22;i++){ const m=new THREE.Mesh(bubG,bubM); scene.add(m); bubbles.push({m,x:(Math.random()-.5)*2,z:-1-Math.random()*5,y:Math.random(),v:.05+Math.random()*.05,r:.05+Math.random()*.10}); }
+
+/* ---------- layout ---------- */
+const WIDE=[[-3.05,1.15],[.05,1.05],[3.35,.95],[-1.75,-1.62],[1.85,-1.35]], TALL=[[-1.0,3.45],[1.2,1.75],[-1.05,-.05],[-.1,-4.1],[1.05,-1.75]];
+let W,H,wide,floor,home={},focus=-1,spin=0,spinV=0,picked=null;
+const cam={p:V(0,0,20),t:V(0,0)}, want={p:V(0,0,20),t:V(0,0)};
+const tan=()=>Math.tan(camera.fov*Math.PI/360);
+function layout(){
+  W=innerWidth; H=innerHeight; const w2=W/H>1.05, dpr=Math.min(devicePixelRatio||1,2);
+  renderer.setPixelRatio(dpr); renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix();
+  G.uPx.value=2*tan()/H*Math.max(.62,Math.min(1.25,H/800)); G.uDpr.value=dpr; bg.material.uniforms.uAsp.value=W/H;
+  if(w2!==wide){ wide=w2; const P=wide?WIDE:TALL; floor=(wide?-2.25:-4.75); sand.position.y=floor; decor.position.y=floor;
+    cast.forEach((c,i)=>c.root.position.set(P[i][0],P[i][1],0));
+    decor.clear(); const X=wide?1:.52;
+    plant(-6.2*X,-2.4,3.6,5,'#3fae7a','#8fdc8f'); plant(6.3*X,-2.2,3.1,5,'#ff7f8f','#ffc0b0'); plant(4.7*X,-4.5,2.3,3,'#3fae7a','#8fdc8f'); plant(-4.4*X,-5,2.1,3,'#f59f5b','#ffd58a');
+    rock(-5.1*X,-1.9,.62,'#8f9bd0'); rock(5.4*X,-1.6,.5,'#b6a0d8'); rock(6.6*X,-1.2,.34,'#8f9bd0'); }
+  aim(); }
+function aim(){
+  const bar=$('#bar').offsetHeight+16, head=focus<0?$('header').offsetHeight+10:20, free=H-bar-head;
+  let w,h,x,y;
+  if(focus<0){ [w,h,x,y]=wide?[9.6,5.9,.1,-.02]:[5.2,10.6,0,-.42]; }
+  else{ const c=cast[focus]; w=h=c.size*2.15; x=c.root.position.x; y=c.root.position.y; }
+  const d=Math.max(h/(2*tan())*H/free, w/(2*tan()*camera.aspect));
+  const shift=(bar-head)/H*d*tan(); // centre the subject in the space above the bar
+  want.t.set(x,y-shift,0); want.p.set(x,y-shift+d*.045,d);
+}
+
+/* ---------- interface ---------- */
+const tags=cast.map((c,i)=>{ const b=document.createElement('button'); b.textContent=c.name; b.onclick=()=>go(i); $('#tags').append(b); return b; });
+function go(i,quick){ focus=i; spin=0; spinV=0; const on=i>=0; $('#who').hidden=$('#acts').hidden=!on; $('#tags').hidden=on; $('header').hidden=on;
+  if(on){ $('#who h2').textContent=cast[i].name; $('#who p').textContent=cast[i].text; if(!quick) setTimeout(()=>focus==i&&hello(i),650); }
+  aim(); }
+const hello=i=>{ if(cast[i].trick>1) cast[i].trick=0; };
+function style(s){ G.uStyle.value=s; document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==s)); }
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>style(+b.dataset.s));
+$('#hello').onclick=()=>hello(focus); $('#next').onclick=()=>go((focus+1)%5); $('#all').onclick=()=>{ const i=focus; go(-1); tags[i].focus({preventScroll:true}); };
+addEventListener('keydown',e=>{ if(e.key=='Escape'&&focus>=0) $('#all').click(); if(e.key=='ArrowLeft') spinV=-3; if(e.key=='ArrowRight') spinV=3; });
+const cv=$('#c'), mouse={x:0,y:0,on:0}; let drag=null;
+cv.onpointerdown=e=>{ drag={x:e.clientX,m:0}; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove=e=>{ mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=1; if(drag){ const dx=e.clientX-drag.x; drag.x=e.clientX; drag.m+=Math.abs(dx); spin+=dx*.009; spinV=dx*.4; } };
+cv.onpointerleave=()=>mouse.on=0; cv.onpointercancel=()=>drag=null;
+cv.onpointerup=e=>{ if(drag&&drag.m<6){ if(focus>=0) hello(focus); else { let best=-1,bd=1e9; cast.forEach((c,i)=>{ const q=screen(c.root.position), d=Math.hypot(q.x-e.clientX,q.y-e.clientY); if(d<bd) bd=d,best=i; }); if(bd<c2px(1.5)) go(best); } } drag=null; };
+const tmp=V(0,0), tq=new THREE.Quaternion();
+const screen=p=>{ tmp.copy(p).project(camera); return {x:(tmp.x+1)/2*W,y:(1-tmp.y)/2*H}; };
+const c2px=u=>u*H/(2*tan()*cam.p.distanceTo(cam.t));
+
+/* ---------- life ---------- */
+const ease=t=>t*t*(3-2*t), damp=THREE.MathUtils.damp;
+function frame(dt){
+  const t=G.uTime.value+=dt*calm;
+  if(!drag){ spin+=spinV*dt; spinV=damp(spinV,0,3,dt); }
+  const k=calm<1?60:3.6; for(const a of ['x','y','z']){ cam.p[a]=damp(cam.p[a],want.p[a],k,dt); cam.t[a]=damp(cam.t[a],want.t[a],k,dt); }
+  camera.position.copy(cam.p); camera.lookAt(cam.t); camera.updateMatrixWorld();
+  cast.forEach((c,ci)=>{
+    c.trick+=dt/(c.kind=='puffer'?2.6:1.7); const T=Math.min(1,c.trick), bump=T<1?Math.sin(Math.PI*T):0;
+    c.list.forEach((f,i)=>{
+      const g=f.g, s=f.seed, slow=c.kind=='catfish'?.6:1;
+      f.F.uPh.value+=dt*calm*f.d.speed*(1+bump*1.6);
+      g.position.set(f.home.x+Math.sin(t*.5*slow+s)*.07, f.home.y+Math.sin(t*.9*slow+s*2)*(c.kind=='catfish'?.03:.09), f.home.z);
+      let yaw=c.yaw+spin+Math.sin(t*.45+s)*.10+Math.sin(f.F.uPh.value)*.035, roll=Math.sin(t*.7+s)*.05, tilt=0, sc=1;
+      if(T<1&&calm==1){ const e=ease(T);
+        if(c.kind=='goldfish'){ tilt=e*Math.PI*2; g.position.y+=bump*.3; }
+        if(c.kind=='puffer'){ const p=T<.22?ease(T/.22):T<.62?1:1-ease((T-.62)/.38); sc=1+.24*p; f.nubs.scale.setScalar(1+.05*p); g.position.y+=.12*p; roll+=Math.sin(T*30)*.03*p; }
+        if(c.kind=='angelfish'){ yaw+=e*Math.PI*2; g.position.y+=bump*.18; }
+        if(c.kind=='catfish'){ g.position.y+=bump*.45; roll+=Math.sin(T*Math.PI*2)*.25; }
+        if(c.kind=='tetra'){ const a=e*Math.PI*2, r=1+bump*.25, x=f.home.x, y=f.home.y; g.position.x+=(x*Math.cos(a)-y*Math.sin(a))*r-x; g.position.y+=(x*Math.sin(a)+y*Math.cos(a))*r-y; }
+      }
+      g.rotation.set(0,yaw,0); g.rotateZ(roll); g.rotateX(tilt); g.scale.setScalar(sc);
+      for(const p of f.pecs) p.q.rotation.set(p.z*.25,p.z*(.62+.34*Math.sin(t*3.2*slow+s+(bump*T*18))),0);
+      f.whisk?.forEach((w,j)=>w.rotation.set(Math.sin(t*1.1+j)*.10,Math.sin(t*.9+j*1.7)*.10,0));
+      // blink and look around, or at the pointer
+      f.blink-=dt; if(f.blink<-.24) f.blink=1.8+Math.random()*4;
+      const b=f.blink<0?Math.sin(Math.PI*Math.min(1,-f.blink/.24)):0, open=-1.62, sleepy=f.d.lid!==undefined?THREE.MathUtils.lerp(f.d.lid-.52,open,Math.min(1,bump*1.6)):open;
+      g.updateMatrixWorld(); let look;
+      if(mouse.on){ const q=screen(tmp.setFromMatrixPosition(g.matrixWorld)); look=V((mouse.x-q.x)/H*3,-(mouse.y-q.y)/H*3,1.3); }
+      else look=V(Math.sin(t*.37+s)*.7,Math.sin(t*.29+s*3)*.35,1.4);
+      for(const e of f.eyes){ e.lid.rotation.x=THREE.MathUtils.lerp(sleepy,1.25,b); e.lid.visible=e.lid.rotation.x>-1.4;
+        e.e.getWorldQuaternion(tq); const l=look.clone().applyQuaternion(tq.invert()).normalize();
+        const cl=THREE.MathUtils.clamp, front=l.z>-.2;
+        e.gaze.rotation.y=damp(e.gaze.rotation.y,front?cl(Math.atan2(l.x,Math.max(.3,l.z)),-.36,.36):0,6,dt);
+        e.gaze.rotation.x=damp(e.gaze.rotation.x,front?cl(-l.y,-.28,.28):0,6,dt); }
+    });
+    const p=c.root.position, up=p.y-floor; shadows[ci].set(p.x,p.z,c.size*(.5+.03*up),Math.max(.25,1-up*.13));
+  });
+  for(const b of bubbles){ b.y+=b.v*dt*calm; if(b.y>1) b.y=0; const span=wide?11:15; b.m.position.set(b.x*(wide?6.5:3.4)+Math.sin(t+b.x*9)*.12,floor+b.y*span,b.z); b.m.scale.setScalar(b.r*(1+.4*b.y)); }
+  renderer.render(scene,camera);
+  if(focus<0) cast.forEach((c,i)=>{ const low={goldfish:1.12,puffer:1.12,angelfish:1.82,catfish:.78,tetra:1.0}[c.kind], q=screen(tmp.copy(c.root.position).setY(c.root.position.y-low)), b=tags[i], w=b.offsetWidth;
+    b.style.transform=`translate(${Math.max(8,Math.min(W-w-8,q.x-w/2))}px,${q.y-4}px)`; });
+}
+function start(d){ style(d.style||0); go(d.focus??-1,true); layout(); cam.p.copy(want.p); cam.t.copy(want.t); addEventListener('resize',layout); document.fonts?.ready.then(aim);
+  let last=performance.now(); msg.remove(); renderer.setAnimationLoop(n=>{ const dt=Math.min(.05,Math.max(0,(n-last)/1000)); last=n; frame(dt); }); }
+const hot=window.claude?.hot; hot?.snapshot?.(()=>({style:G.uStyle.value,focus})); hot?.ready?hot.ready(start):start(hot?.data??{});
+</script>
+</body>
+</html>
