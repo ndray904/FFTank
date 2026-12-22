@@ -10,7 +10,7 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 
 ## What's inside
 
-- **17 kinds of creature**, from goldfish and tetras to a sea turtle, a baby axolotl and a little otter, each in three colors
+- **23 kinds of creature**, from goldfish and tetras to a sea turtle, a baby axolotl and a little otter, each in three colors
 - **A special habit for each one**: the otter floats on its back, the crab dances to the music, and the tetras draw a heart together
 - **Visitors** that drift through every few minutes: a message in a bottle with letters about your own fish, a manta, seahorses, a lost teacup and a wind-up submarine
 - **Friendships** that grow from time spent together: best friends stroll, nap side by side, share food and copy each other's habits
