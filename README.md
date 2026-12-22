@@ -24,6 +24,7 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 - **Relax mode**, with a slow wandering camera and a sleep timer
 - **Lively or gentle motion**: follows your device, or choose under Mood
 - **Stays smooth**: picture sharpness adjusts itself to your device, or choose Sharpest or Fastest under Mood
+- **The surface**, with clouds, a setting sun, or a moon and stars above it, and rings and splashes where friends float, dip and leap
 - **An open sea** beyond the tank, with passing shoals, a whale and a hidden temple
 
 ## Controls
