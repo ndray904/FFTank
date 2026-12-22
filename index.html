@@ -24,12 +24,15 @@ canvas:active{cursor:grabbing}
 .hot:hover{background:#ff8568}
 .pearl{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.1em;margin-right:.35em;background:radial-gradient(circle at 34% 30%,#fff 0 18%,#ffeaf3 40%,#d9b8dd 100%);border:1.5px solid #8b6f9f}
 #bar,#edit{position:fixed;left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--paper);border-radius:28px;padding:8px}
+#cam{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;background:var(--paper);border-radius:28px;padding:7px;transition:opacity .8s}
+#cam [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#cam svg{display:block;margin:auto}
 #edit strong{padding:0 6px 0 12px;font-size:20px}
 .z{width:44px;padding:0;font-size:24px;line-height:1}
 #purse{position:fixed;top:16px;right:16px;margin:0;background:var(--paper);border-radius:22px;padding:7px 18px;font-weight:800;font-size:20px;line-height:1.5}
 #tip{position:fixed;top:20px;left:22px;margin:0;max-width:min(330px,calc(100% - 170px));line-height:1.3}
 #bar,#purse,#tip{transition:opacity .8s}
-.away #bar,.away #purse,.away #tip{opacity:0;pointer-events:none}
+.away #cam,.away #bar,.away #purse,.away #tip{opacity:0;pointer-events:none}
 .gain{position:fixed;margin:-20px;font-weight:800;font-size:24px;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);pointer-events:none;animation:gain 1.3s ease-out both}
 @keyframes gain{to{transform:translateY(-60px);opacity:0}}
 #toast{position:fixed;width:max-content;left:50%;top:76px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);border-radius:24px;padding:6px 8px 6px 20px;max-width:calc(100% - 24px);min-height:56px}
@@ -63,8 +66,8 @@ canvas:active{cursor:grabbing}
 .row div:last-child{display:flex;gap:6px}
 .free{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:22px}
 .free input{width:22px;height:22px;accent-color:var(--coral)}
-@media(min-width:601px){.open #bar{left:calc(50% - 216px);max-width:calc(100% - 456px)}.open #toast{left:calc(50% - 216px)}}
-@media(max-width:600px){#panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:72%;border-radius:28px 28px 0 0}#bar{gap:5px;padding:7px}#bar .btn{padding:4px 11px;font-size:16px}#bar .z{padding:0;width:44px;font-size:24px}#edit{gap:6px}#edit .btn{padding:4px 12px;font-size:16px}#edit .z{padding:0;font-size:22px}#edit strong{flex:1 1 100%;text-align:center;padding:2px}.row{grid-template-columns:60px minmax(0,1fr) auto}.row canvas{width:60px;height:50px}}
+@media(min-width:601px){.open #cam{right:448px}.open #bar{left:calc(50% - 216px);max-width:calc(100% - 456px)}.open #toast{left:calc(50% - 216px)}}
+@media(max-width:600px){#cam{bottom:92px;right:12px}.open #cam{display:none}.editing #cam{bottom:128px}#panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:72%;border-radius:28px 28px 0 0}#bar{gap:5px;padding:7px}#bar .btn{padding:4px 11px;font-size:16px}#bar .z{padding:0;width:44px;font-size:24px}#edit{gap:6px}#edit .btn{padding:4px 12px;font-size:16px}#edit .z{padding:0;font-size:22px}#edit strong{flex:1 1 100%;text-align:center;padding:2px}.row{grid-template-columns:60px minmax(0,1fr) auto}.row canvas{width:60px;height:50px}}
 .rip{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:5px solid #fff;pointer-events:none;animation:rip 1.2s ease-out both}
 @keyframes rip{from{transform:scale(.1);opacity:.9}to{transform:scale(1);opacity:0}}
 #msg{position:fixed;inset:40% 24px auto;text-align:center}
@@ -73,9 +76,10 @@ canvas:active{cursor:grabbing}
 <body>
 <canvas id="c" role="img" aria-label="Cartoon fish swimming freely around a sunny tank"></canvas>
 <p id="msg">Filling the tank…</p>
-<p id="tip">Scroll or pinch to zoom in on anything, and drag to look around. Tap a fish to say hello, or pop pearl bubbles to earn pearls.</p>
+<p id="tip">Scroll or pinch to zoom, drag to move, and right-drag or twist two fingers to turn. Tap a fish to say hello, or pop pearl bubbles to earn pearls.</p>
 <p id="purse"><span class="pearl" aria-hidden="true"></span><span id="pearls">0</span><span hidden> pearls</span></p>
-<div id="bar"><button class="btn hot" id="shop">Shop</button><button class="btn" id="mine">My tank</button><button class="btn" id="call">Call fish</button><button class="btn z" id="out" aria-label="Zoom out" title="Zoom out">−</button><button class="btn z" id="in" aria-label="Zoom in" title="Zoom in">+</button></div>
+<div id="bar"><button class="btn hot" id="shop">Shop</button><button class="btn" id="mine">My tank</button><button class="btn" id="call">Call fish</button></div>
+<div id="cam" role="group" aria-label="View"><button class="btn z" id="tilt" aria-pressed="false" aria-label="Look from above" title="Look from above"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 17 12 12l9.5 5-9.5 5z"/><path d="M12 1.5v7M8.8 5.8 12 9l3.2-3.2"/></svg></button><button class="btn z" id="in" aria-label="Zoom in" title="Zoom in">+</button><button class="btn z" id="out" aria-label="Zoom out" title="Zoom out">−</button></div>
 <div id="edit" role="group" aria-label="Move decoration" hidden><strong></strong><button class="btn z" id="tl" aria-label="Turn left" title="Turn left">↺</button><button class="btn z" id="tr" aria-label="Turn right" title="Turn right">↻</button><button class="btn" id="store">Put away</button><button class="btn hot" id="done">Done</button></div>
 <div id="toast" role="status" hidden><span></span><button class="btn">Undo</button></div>
 <aside id="panel" aria-label="Shop and tank menu" hidden>
@@ -300,21 +304,21 @@ function makeFish(kind,pal={}){
   return fish;
 }
 /* ---------- water, sand, plants, bubbles ---------- */
-const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...G,uAsp:{value:1}},
+const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...G,uAsp:{value:1},uUp:{value:0}},
   vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }`,
-  fragmentShader:`varying vec2 v; uniform float uTime,uAsp; void main(){
-    vec3 c=mix(vec3(.30,.72,.77),vec3(.66,.92,.89),smoothstep(.15,1.05,v.y));
+  fragmentShader:`varying vec2 v; uniform float uTime,uAsp,uUp; void main(){
+    vec3 c=mix(vec3(.30,.72,.77),vec3(.66,.92,.89),smoothstep(.15,1.05,v.y-uUp));
     float x=(v.x-.5)*uAsp+(v.y-1.)*.42, a=0.;
     a+=smoothstep(.10,.09,abs(x+.55+.03*sin(uTime*.25))); a+=smoothstep(.045,.035,abs(x+.28+.03*sin(uTime*.2+1.))); a+=smoothstep(.16,.15,abs(x-.32+.04*sin(uTime*.18+2.))); a+=smoothstep(.05,.04,abs(x-.78));
-    c+=a*.055*smoothstep(.1,1.,v.y); gl_FragColor=vec4(c,1.); }`}));
+    c+=a*.055*smoothstep(.1,1.,v.y-uUp); gl_FragColor=vec4(c,1.); }`}));
 bg.renderOrder=-10; bg.frustumCulled=false; scene.add(bg);
-const sand=new THREE.Mesh(new THREE.PlaneGeometry(500,400,1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{...G},
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(500,400,1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{...G,uB:{value:new THREE.Vector2(20,14)}},
   vertexShader:`varying vec3 w; varying float z; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; p=viewMatrix*p; z=-p.z; gl_Position=projectionMatrix*p; }`,
-  fragmentShader:`varying vec3 w; varying float z; uniform float uTime,uD,uS;
+  fragmentShader:`varying vec3 w; varying float z; uniform float uTime; uniform vec2 uB;
   void main(){ vec3 c=vec3(1.,.86,.64); vec2 q=w.xz*1.15; float t=uTime*.35;
     q+=.55*vec2(sin(q.y*1.3+t),cos(q.x*1.2-t)); q+=.35*vec2(sin(q.y*2.3-t*1.3),cos(q.x*2.1+t));
     float k=abs(sin(q.x*1.6)*cos(q.y*1.6)); c=mix(c,vec3(1.,.95,.80),smoothstep(.10,.06,k));
-    gl_FragColor=vec4(c,1.-smoothstep(uD+uS*.2,uD+uS*1.9,z)); }`,transparent:true,depthWrite:false})); sand.renderOrder=-5;
+    gl_FragColor=vec4(c,1.-smoothstep(0.,26.,length(max(vec2(0.),vec2(abs(w.x),-w.z)-uB)))); }`,transparent:true,depthWrite:false})); sand.renderOrder=-5;
 scene.add(sand);
 const decor=new THREE.Group(); scene.add(decor);
 function plant(x,z,h,n,col,tip,min){ const G0=new THREE.Group(); G0.userData={fx:x,z,min,s:V(1,1,1)}; decor.add(G0); for(let i=0;i<n;i++){ const b=(i-(n-1)/2), H=h*(1-.13*Math.abs(b)), w=.17;
@@ -357,14 +361,14 @@ let call=null;
 
 /* ---------- the tank: one fixed size. Zooming and resizing the window only move the camera. ---------- */
 const PHONE=Math.min(window.screen.width,window.screen.height)<=600&&window.screen.height>window.screen.width;
-const zoom=2.4, pace=zoom**.35, TALL=PHONE?24:15.8, half=PHONE?6.6:14, top=TALL/2, floor=-TALL*.341, size=.62, Z0=-3.5, Z1=2.4;
+const zoom=2.4, pace=1.55, TALL=PHONE?24:15.8, half=PHONE?8:17, top=TALL/2, floor=-TALL*.341, size=.62, Z0=PHONE?-16:-12.5, Z1=5;
 let W,H,D=28;
-const halfAt=z=>half*(1-z/(half*2));
+const halfAt=z=>half*(1-z/(PHONE?56:35));
 const lim=f=>({x:Math.max(.05,halfAt(f.p.z)-f.r*size*1.12), lo:floor+f.low*size, hi:Math.max(floor+f.low*size+.01,top-Math.max(f.r,f.low*.98)*size-.1)});
 function inside(f,v){ v.z=clamp(v.z,Z0,Z1); const x=Math.max(.05,halfAt(v.z)-f.r*size*1.12), l=lim(f); v.x=clamp(v.x,-x,x); v.y=clamp(v.y,l.lo,l.hi); return v; }
 function build(){ // happens once
-  sand.position.y=decor.position.y=floor;
-  for(const g of decor.children){ const u=g.userData; g.position.z=u.z*zoom; g.position.x=u.fx*halfAt(g.position.z); g.scale.copy(u.s).multiplyScalar(zoom**.45); }
+  sand.position.y=decor.position.y=floor; sand.material.uniforms.uB.value.set(half*1.5+3,-Z0+1.5);
+  for(const g of decor.children){ const u=g.userData; g.position.z=Z0-1.6+(u.z+2.5)*1.7; g.position.x=u.fx*halfAt(g.position.z); g.scale.copy(u.s).multiplyScalar(1.75); }
 }
 function layout(){
   const home=!W||want.d>D*.985; W=innerWidth; H=innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix();
@@ -372,28 +376,29 @@ function layout(){
   if(home) want.d=PHONE?D:Math.max(TALL/2/TAN,D*.8); settle(); if(!look.d) Object.assign(look,{d:want.d,x:0,y:0}); }
 
 /* ---------- the camera: looks at point f from distance d, turned by x and y ---------- */
-const TAN=Math.tan(camera.fov*Math.PI/360), DMIN=4.5, FRONT=Z1+1.8, look={f:V(0,0),d:0,x:0,y:0}, want={f:V(0,0),d:0,x:0,y:0};
-const facing=(w,o)=>{ const e=.075+w.y; return o.set(Math.sin(w.x)*Math.cos(e),Math.sin(e),Math.cos(w.x)*Math.cos(e)); };
+const TAN=Math.tan(camera.fov*Math.PI/360), DMIN=4.5, TILT=.16, look={f:V(0,0),d:0,x:0,y:0}, want={f:V(0,0),d:0,x:0,y:0};
+const facing=(w,o)=>{ const e=TILT+w.y; return o.set(Math.sin(w.x)*Math.cos(e),Math.sin(e),Math.cos(w.x)*Math.cos(e)); };
 function settle(){ // keep the view on the tank; fully zoomed out it is always centred
-  const w=want, f=w.f; w.d=clamp(w.d,DMIN,D); const near=Math.min(1,(1-w.d/D)*4), x=Math.max(0,half-w.d*TAN*camera.aspect)+1.5*near, y=Math.max(0,top-w.d*TAN)+near;
-  f.set(clamp(f.x,-x,x),clamp(f.y,Math.max(floor+.9,-y),y),clamp(f.z,Z0*near,Z1*near)); $('#in').disabled=w.d<=DMIN*1.01||w.f.z+w.d*.98<=FRONT+.05; $('#out').disabled=w.d>=D*.999; }
+  const w=want, f=w.f; w.d=clamp(w.d,DMIN,D); const near=Math.min(1,(1-w.d/D)*4), x=Math.max(0,halfAt(f.z)-w.d*TAN*camera.aspect)+1.5*near, y=Math.max(0,top-w.d*TAN)+near;
+  f.set(clamp(f.x,-x,x),clamp(f.y,Math.max(floor+.9,-y),y),clamp(f.z,Z0*near,Z1*near)); w.x=clamp(w.x,-.95,.95); w.y=clamp(w.y,-.1,.95); $('#in').disabled=w.d<=DMIN*1.01; $('#tilt').setAttribute('aria-pressed',w.y>.3); $('#out').disabled=w.d>=D*.999; }
 const perUnit=p=>H/(2*TAN*Math.max(1,-tmpV.copy(p).applyMatrix4(camera.matrixWorldInverse).z)); // screen pixels per tank unit at p
 let held=null;
 function under(x,y){ // the 3D point beneath the cursor: a fish, a decoration, the sand, or open water
   const now=performance.now(); if(held&&now-held.t<400&&Math.hypot(held.x-x,held.y-y)<6){ held.t=now; return held.p; }
   aimRay(x,y); let p=null, best=1e9; const h=ray.intersectObjects(decors.map(d=>d.proxy),false)[0]; if(h){ p=h.point; best=h.distance; }
   for(const f of all){ const q=screen(f.p), z=f.p.distanceTo(camera.position); if(z<best&&Math.hypot(q.x-x,q.y-y)<f.r*size*perUnit(f.p)){ best=z; p=f.p.clone(); } }
-  if(!p){ p=ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),-floor),V(0,0)); if(!p||p.z<Z0-1||p.z>Z1+1) p=ray.ray.intersectPlane(new THREE.Plane(V(0,0,1),0),V(0,0))||want.f.clone(); }
+  if(!p){ p=ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),-floor),V(0,0)); if(!p||p.z<Z0-3||p.z>Z1+3) p=ray.ray.intersectPlane(new THREE.Plane(V(0,0,1),0),V(0,0))||want.f.clone(); }
   held={x,y,p,t:now}; return p; }
 function zoomAt(x,y,k){ // move the camera along the line to that point, so it stays under the cursor
-  const w=want, p=under(x,y), cz=w.f.z+facing(w,tmpV).z*w.d; let s=k;
-  if(k<1){ s=Math.max(s,DMIN/w.d); if(cz>p.z) s=Math.max(s,(FRONT-p.z)/(cz-p.z)); if(s>=1) return; } else s=Math.min(s,D/w.d);
-  w.f.sub(p).multiplyScalar(s).add(p); w.d*=s; settle(); }
-function pan(dx,dy){ // slide along the glass; at the edge, turn to look round instead
-  const w=want, k=2*w.d*TAN/H; held=null;
-  if(w.x*dx>0) w.x=Math.abs(dx*.0022)>Math.abs(w.x)?0:w.x-dx*.0022; else { const to=w.f.x-dx*k; w.f.x=to; settle(); w.x=clamp(w.x+(to-w.f.x)/k*.0022,-.42,.42); }
-  if(w.y*dy<0) w.y=Math.abs(dy*.0015)>Math.abs(w.y)?0:w.y+dy*.0015; else { const to=w.f.y+dy*k; w.f.y=to; settle(); w.y=clamp(w.y+(to-w.f.y)/k*.0015,-.05,.22); } }
-function show(d){ const q=screen(d.g.position), b=d.def.box, hi=perUnit(d.g.position)*b[1]; if(q.x>90&&q.x<W-90&&q.y<H-90&&q.y-hi>60) return; held=null; want.d=Math.max(want.d,b[1]*1.1/TAN,b[0]*.8/TAN/camera.aspect); want.x=want.y=0; want.f.copy(d.g.position).setY(floor+b[1]*.5); settle(); }
+  const w=want, p=under(x,y), far=facing(w,tmpV).multiplyScalar(w.d).add(w.f).distanceTo(p); let s=k;
+  if(k<1){ s=Math.max(s,DMIN/w.d); s=Math.max(s,3.4/far); if(s>=1) return; } else s=Math.min(s,D/w.d);
+  w.f.sub(p).multiplyScalar(s).add(p); w.d*=s; settle(); if(k>1&&w.d>D*.99){ w.x=0; if(w.y<.3) w.y=0; } }
+function pan(dx,dy){ // slide the view; at the edge of the tank, turn to look round instead
+  const w=want, k=2*w.d*TAN/H, e=TILT+w.y, f=w.f; held=null;
+  if(w.x*dx>0&&w.d>D*.9) w.x=Math.abs(dx*.0022)>Math.abs(w.x)?0:w.x-dx*.0022; else { f.x-=dx*k*Math.cos(w.x); f.z+=dx*k*Math.sin(w.x); const to=f.x; settle(); if(w.d>D*.6) w.x-=clamp((f.x-to)/k,-40,40)*.0022; }
+  if(w.y*dy<0&&w.d>D*.9) w.y=Math.abs(dy*.002)>Math.abs(w.y)?0:w.y+dy*.002; else { const up=dy*k; f.y+=up*Math.cos(e); f.z-=up*Math.sin(e)*Math.cos(w.x); f.x-=up*Math.sin(e)*Math.sin(w.x); const to=f.y; settle(); if(w.d>D*.6) w.y+=clamp((to-f.y)/k,-40,40)*.002; } settle(); }
+function orbit(dx,dy){ held=null; want.x-=dx*.005; want.y+=dy*.004; settle(); }
+function show(d){ const q=screen(d.g.position), b=d.def.box, hi=perUnit(d.g.position)*b[1]; if(q.x>90&&q.x<W-90&&q.y<H-90&&q.y-hi>60) return; held=null; want.d=Math.max(want.d,b[1]*1.1/TAN,b[0]*.8/TAN/camera.aspect); want.x=0; want.f.copy(d.g.position).setY(floor+b[1]*.5); settle(); }
 
 /* ---------- decorations: how each looks, and what fish do with it ---------- */
 // Local units; y=0 is the sand, +z faces the viewer. plan() returns a swim path: points, plus stops where the fish pauses.
@@ -464,10 +469,10 @@ hammock:{name:'Leaf hammock',price:30,text:'The best nap in the tank. Fish take 
   tick(d,dt,t){ let on=0; for(const f of d.users) if(f.nap&&f.rail) on=1; d.sag=damp(d.sag||0,on,2.5,dt); d.leaf.scale.y=1-.07*d.sag; d.leaf.rotation.x=Math.sin(t*1.1)*.05*(1+d.sag); },
   plan(f){ const y=.86+f.d.H*size/unit(), s=Math.random()<.5?1:-1; return {oneWay:1,pts:[[-1.7*s,y+1.7,1.0],[-.5*s,y+.8,.2],[0,y,0],[.6*s,y+.9,.25],[1.9*s,y+1.6,1.1]],stops:{2:{hold:rnd(11,18),nap:true,face:s>0?-.38:-2.76}},speed:.85}; }}
 };
-const decors=[]; let obstacles=[];
+const decors=[], eye={p:camera.position,r:1.1}; let obstacles=[];
 const unit=()=>size/.62;
 const glass={fish:null,at:null,rt:new THREE.WebGLRenderTarget(320,320,{samples:4}),cam:new THREE.PerspectiveCamera(34,1,.05,30)}; glass.cam.layers.set(1);
-const zr=()=>[Z0+1.0,Z1-.35];
+const zr=()=>[Z0+1.2,Z1-.8];
 const toWorld=(d,p)=>{ const c=Math.cos(d.g.rotation.y), s=Math.sin(d.g.rotation.y), k=unit(); return V(d.g.position.x+(p[0]*c+p[2]*s)*k,d.g.position.y+p[1]*k,d.g.position.z+(-p[0]*s+p[2]*c)*k); };
 function addDecor(rec){ const def=DECOR[rec.kind], d={rec,def,users:new Set(),pop:0,sh:disc()}; d.g=new THREE.Group(); d.g.add(def.build(d));
   d.proxy=new THREE.Mesh(new THREE.BoxGeometry(...def.box)); d.proxy.position.y=def.box[1]/2; d.proxy.visible=false; d.g.add(d.proxy); scene.add(d.g,d.sh); decors.push(d); seat(); return d; }
@@ -476,7 +481,7 @@ function removeDecor(d){ free(d); decors.splice(decors.indexOf(d),1); d.def.gone
 function seat(){ const [a,b]=zr(), k=unit(); obstacles=[];
   for(const d of decors){ const r=d.rec, z=lerp(a,b,r.fz); d.g.position.set(r.fx*Math.max(.2,halfAt(z)-.7),floor,z); d.g.rotation.y=r.rot; d.sh.position.set(d.g.position.x,floor+.01,z); d.sh.rotation.y=r.rot; d.sh.scale.set(d.def.box[0]*.58*k,1,Math.max(.8,d.def.box[2]*.8)*k); d.sh.material.opacity=.24;
     for(const o of d.def.rocks) obstacles.push({p:toWorld(d,o),r:o[3]*k}); } }
-function spare(kind){ const R=DECOR[kind].r; let best=[0,.5],bd=-1e9; const [a,b]=zr(); for(let i=0;i<160;i++){ const fx=rnd(-.82,.82), fz=rnd(.15,.75), z=lerp(a,b,fz), x=fx*(halfAt(z)-.7); let q=1.2; for(const d of decors) q=Math.min(q,Math.hypot(d.g.position.x-x,(d.g.position.z-z)*.35)-(d.def.r+R)*unit()); q-=Math.abs(x-clamp(want.f.x,-half*.8,half*.8))*.12+(R>2?fz*.8:0); if(q>bd){ bd=q; best=[fx,fz]; } } return best; }
+function spare(kind){ const R=DECOR[kind].r; let best=[0,.5],bd=-1e9; const [a,b]=zr(); for(let i=0;i<260;i++){ const fx=rnd(-.85,.85), fz=rnd(.08,.92), z=lerp(a,b,fz), x=fx*(halfAt(z)-.7); let q=1.2; for(const d of decors) q=Math.min(q,Math.hypot(d.g.position.x-x,(d.g.position.z-z)*.9)-(d.def.r+R)*unit()); q-=Math.abs(x-clamp(want.f.x,-half*.8,half*.8))*.05+Math.abs(fz-(R>2?.3:.62))*.9; if(q>bd){ bd=q; best=[fx,fz]; } } return best; }
 
 /* ---------- following a path through a decoration ---------- */
 function plan(f,d){
@@ -504,21 +509,21 @@ function reflect(){ const f=glass.fish; if(!f||!glass.at) return; const m=toWorl
 
 /* ---------- deciding what to do ---------- */
 function roam(f){ const l=lim(f), x=halfAt(0)-f.r*size; let nx=rnd(-x,x); if(Math.abs(nx-f.p.x)<x*.6) nx=f.p.x>0?rnd(-x,-x*.2):rnd(x*.2,x);
-  inside(f,f.goal.set(nx,lerp(l.lo,l.hi,rnd(...f.band)),rnd(Z0,Z1))); }
+  inside(f,f.goal.set(nx,lerp(l.lo,l.hi,rnd(...f.band)),clamp(f.p.z+rnd(-4.5,4.5),Z0+.6,Z1))); }
 function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.rail=f.next=null; f.nap=false; f.state=s; f.face=null; f.nose=0; f.want=f.speed; f.done=false; const l=lim(f), right=Math.cos(f.yaw)>0;
-  if(s=='wander'){ f.t=15; roam(f); }
+  if(s=='wander'){ f.t=22; roam(f); }
   if(s=='rest'){ f.t=rnd(5,10); f.goal.copy(f.p); f.face=right?-.45:-2.7; }
-  if(s=='greet'){ f.t=rnd(8,11); inside(f,f.goal.set(f.p.x*.5+rnd(-.8,.8),lerp(l.lo,l.hi,f.kind=='catfish'?0:.45),Z1)); f.face=right?-1.15:-2.0; }
+  if(s=='greet'){ f.t=rnd(8,11)+(Z1-f.p.z)*1.3; inside(f,f.goal.set(f.p.x*.5+rnd(-.8,.8),lerp(l.lo,l.hi,f.kind=='catfish'?0:.45),Z1)); f.face=right?-1.15:-2.0; }
   if(s=='visit'){ f.t=rnd(7,11); f.want=f.speed*1.2; f.pal=pick(all.filter(o=>o!=f&&(f.kind!='catfish'||o.kind!='tetra'))); if(!f.pal) return begin(f,'wander'); }
-  if(s=='nibble'){ f.t=rnd(8,12); inside(f,f.goal.set(f.p.x+rnd(-1.5,1.5),floor,rnd(-.6,Z1))); f.face=right?-.5:-2.65; f.nose=f.kind=='catfish'?-.14:-.5; }
-  if(s=='play'){ const d=deco||pick(decors.filter(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap)); if(!d) return begin(f,'wander');
-    f.t=40; f.at=d; d.users.add(f); f.next=plan(f,d); f.want=f.speed*1.15; const via=detour(f,d,f.next.W[0]); f.legs=via?[via,f.next.W[0]]:[f.next.W[0]]; f.goal.copy(f.legs.shift()); }
-  if(s=='come'){ f.t=7; f.want=f.speed*1.5; const i=agents.indexOf(f); inside(f,f.goal.copy(call.p).add(V(Math.cos(i*1.6+.6)*1.45*size,Math.sin(i*1.6+.6)*1.1*size,i*.12))); f.face=right?-1.0:-2.15; }
+  if(s=='nibble'){ f.t=rnd(11,15); inside(f,f.goal.set(f.p.x+rnd(-2,2),floor,f.p.z+rnd(-1,2))); f.face=right?-.5:-2.65; f.nose=f.kind=='catfish'?-.14:-.5; }
+  if(s=='play'){ const d=deco||decors.filter(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap).map(d=>[Math.random()**(3+d.g.position.distanceTo(f.p)),d]).sort((a,b)=>b[0]-a[0])[0]?.[1]; if(!d) return begin(f,'wander');
+    f.t=28+d.g.position.distanceTo(f.p)/(f.speed*pace)*1.4; f.at=d; d.users.add(f); f.next=plan(f,d); f.want=f.speed*1.15; const via=detour(f,d,f.next.W[0]); f.legs=via?[via,f.next.W[0]]:[f.next.W[0]]; f.goal.copy(f.legs.shift()); }
+  if(s=='come'){ f.t=6+Math.min(12,f.p.distanceTo(call.p)*.8); f.want=f.speed*2; const i=agents.indexOf(f); inside(f,f.goal.copy(call.p).add(V(Math.cos(i*1.6+.6)*1.45*size,Math.sin(i*1.6+.6)*1.1*size,i*.12))); f.face=right?-1.0:-2.15; }
 }
 function choose(f){ if(f.state=='wander'&&--f.hops>0) return begin(f,'wander'); f.hops=1+(0|Math.random()*3);
   let k=Object.entries(f.like).filter(([n])=>(n!=f.state||n=='wander')&&(n!='play'||decors.some(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap))), s=Math.random()*k.reduce((a,b)=>a+b[1],0); for(const [n,w] of k) if((s-=w)<=0) return begin(f,n); begin(f,'wander'); }
 const hello=f=>{ for(const o of f.kind=='tetra'?shoal:[f]) if(o.trick>1){ o.trick=0; if(o.kind=='tetra'&&!school.path) school.av=5; } };
-function callFish(p){ call={p,t:8}; school.goal.copy(p).add(V(0,-.9*size)); school.t=7; school.pause=0; school.path=null;
+function callFish(p){ call={p,t:12}; school.goal.copy(p).add(V(0,-.9*size)); school.t=11; school.pause=0; school.path=null;
   for(const f of agents){ f.wait=(1-f.bold)*2.2+rnd(0,.4); if(f.kind=='puffer'&&f.p.distanceTo(p)<1.3) hello(f); } }
 
 /* ---------- swimming ---------- */
@@ -529,7 +534,7 @@ function steer(f,dt){
   for(const o of all){ if(o==f) continue; del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), R=(f.r+o.r)*size*(o.kind==f.kind&&f.kind=='tetra'?lerp(.55,1,school.tight):1), far=R*(f.kind==o.kind?1.05:1.5);
     if(q<far) av.addScaledVector(del,(1-q/far)*(o.kind=='tetra'&&f.kind!='tetra'?.6:2)/q);
     if(q<R*.92) f.p.addScaledVector(del,(R*.92-q)*2.2*dt/q); }
-  if(!(f.kind=='tetra'&&school.path)) for(const o of obstacles){ del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), far=o.r+f.r*size*.75+.45; if(q<far){ const k=(1-q/far)*3.4*(f.state=='play'?clamp((f.t-8)/18,0,1):1); del.divideScalar(q); av.addScaledVector(del,k); tmpV.set(-del.z,0,del.x); av.addScaledVector(tmpV,k*.7*(tmpV.dot(dir)<0?-1:1)); if(k>0&&q<o.r+f.r*size*.5) f.p.addScaledVector(del,(o.r+f.r*size*.5-q)*2.5*dt); } }
+  if(!(f.kind=='tetra'&&school.path)) for(const o of [...obstacles,eye]){ del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), far=o.r+f.r*size*.75+.45; if(q<far){ const k=(1-q/far)*3.4*(f.state=='play'?clamp((f.t-8)/18,0,1):1); del.divideScalar(q); av.addScaledVector(del,k); tmpV.set(-del.z,0,del.x); av.addScaledVector(tmpV,k*.7*(tmpV.dot(dir)<0?-1:1)); if(k>0&&q<o.r+f.r*size*.5) f.p.addScaledVector(del,(o.r+f.r*size*.5-q)*2.5*dt); } }
   const settled=dist<.35, pull=Math.min(1,dist/.5);
   dir.multiplyScalar(pull).add(av);
   let d=0; const moving=dir.length();
@@ -563,8 +568,8 @@ function live(dt){
   s.tight=damp(s.tight,s.path&&s.path.length<5?.42:1,2.5,dt);
   if(s.path&&(d<.45||s.t<0)){ if(s.path.length&&s.t>0) s.goal.copy(s.path.shift()); else { s.path=null; s.t=0; } }
   else if(!s.path&&(s.t<0||d<.5&&!call)){ const spot=pick(decors.filter(d=>d.def.school));
-    if(spot&&Math.random()<.4){ const f=shoal[0], keep=f.p.clone(), q=plan({...f,d:f.d,low:1.05,kind:'tetra'},spot); f.p.copy(s.p); const via=detour(f,spot,q.W[0]); f.p.copy(keep); s.path=[...(via?[via]:[]),...q.W]; s.goal.copy(s.path.shift()); s.t=45; s.pause=0; } else { if(Math.random()<.25) s.pause=rnd(2,4); if(Math.random()<.18) hello(shoal[0]); s.t=rnd(8,13);
-    let x=rnd(-room,room); if(Math.abs(x-s.p.x)<room*.6) x=-Math.sign(s.p.x||1)*rnd(.2,1)*room; s.goal.set(x,lerp(floor+1.2*size,top-1.1*size,rnd(.15,.9)),rnd(Z0+.5,Z1-.5)); } }
+    if(spot&&Math.random()<.4){ const f=shoal[0], keep=f.p.clone(), q=plan({...f,d:f.d,low:1.05,kind:'tetra'},spot); f.p.copy(s.p); const via=detour(f,spot,q.W[0]); f.p.copy(keep); s.path=[...(via?[via]:[]),...q.W]; s.goal.copy(s.path.shift()); s.t=70; s.pause=0; } else { if(Math.random()<.25) s.pause=rnd(2,4); if(Math.random()<.18) hello(shoal[0]); s.t=rnd(8,13);
+    let x=rnd(-room,room); if(Math.abs(x-s.p.x)<room*.6) x=-Math.sign(s.p.x||1)*rnd(.2,1)*room; s.goal.set(x,lerp(floor+1.2*size,top-1.1*size,rnd(.15,.9)),clamp(s.p.z+rnd(-5,5),Z0+1.5,Z1-1)); } }
   del.normalize().multiplyScalar((s.pause>0?.08:.72*pace)*Math.min(1,d)); s.v.lerp(del,1-Math.exp(-1.1*dt)); s.p.addScaledVector(s.v,dt);
   s.av=damp(s.av,.05,.9,dt); s.a+=s.av*dt;
   const sp=s.v.length(), ca=Math.cos(s.a), sa=Math.sin(s.a);
@@ -610,25 +615,26 @@ function ripple(x,y){ const r=document.createElement('i'); r.className='rip'; r.
 function tap(x,y){ if(popPearl(x,y)) return; if(chosen){ const d=hitDecor(x,y); if(d!=chosen) select(d); return; } let best=null; for(const f of all){ const q=screen(f.p), px=Math.max(20,f.r*size*perUnit(f.p)*(f.kind=='tetra'?1.2:.85)); if(Math.hypot(q.x-x,q.y-y)<px&&(!best||f.p.z>best.p.z)) best=f; }
   if(best) return hello(best);
   const d=hitDecor(x,y); if(d) return select(d);
-  ripple(x,y); ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera); const p=V(0,0); if(ray.ray.intersectPlane(plane,p)) callFish(p.clamp(V(-half*.8,floor+.6,-1),V(half*.8,top-.6,1))); }
+  ripple(x,y); ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera); const p=under(x,y).clone(); if(p.y<floor+.2) p.y=floor+1.5; callFish(p.clamp(V(-halfAt(p.z)*.85,floor+.6,Z0+1),V(halfAt(p.z)*.85,top-.8,Z1-1))); }
 const touch=new Map(); let pinch=0, mid=null;
 const spread=()=>{ const [a,b]=[...touch.values()]; return Math.hypot(a.x-b.x,a.y-b.y); };
-cv.onpointerdown=e=>{ wake(); touch.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(touch.size==2){ pinch=Math.max(20,spread()); mid=null; drag=moving=null; return; } if(touch.size>2) return; drag={x:e.clientX,y:e.clientY,m:0}; if(chosen) grab(e.clientX,e.clientY); cv.setPointerCapture(e.pointerId); };
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{ wake(); touch.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(touch.size==2){ pinch=Math.max(20,spread()); mid=null; drag=moving=null; return; } if(touch.size>2) return; drag={x:e.clientX,y:e.clientY,m:0,turn:e.button==2||e.shiftKey}; if(chosen&&!drag.turn) grab(e.clientX,e.clientY); cv.setPointerCapture(e.pointerId); };
 cv.onpointermove=e=>{ wake(); mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=1; if(touch.has(e.pointerId)) touch.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(touch.size==2){ mouse.on=0; const d=Math.max(20,spread()); const [m,n]=[...touch.values()], mx=(m.x+n.x)/2, my=(m.y+n.y)/2; if(mid) pan(mx-mid.x,my-mid.y); held=null; zoomAt(mx,my,pinch/d); mid={x:mx,y:my}; pinch=d; return; } if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.m+=Math.abs(dx)+Math.abs(dy);
+  if(touch.size==2){ mouse.on=0; const d=Math.max(20,spread()); const [m,n]=[...touch.values()], mx=(m.x+n.x)/2, my=(m.y+n.y)/2; const an=Math.atan2(n.y-m.y,n.x-m.x); if(mid){ const tw=Math.atan2(Math.sin(an-mid.a),Math.cos(an-mid.a)); orbit(tw*200,(my-mid.y)*1.1); } held=null; zoomAt(mx,my,pinch/d); mid={x:mx,y:my,a:an}; pinch=d; return; } if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.m+=Math.abs(dx)+Math.abs(dy);
   if(moving){ if(drag.m>5) haul(e.clientX,e.clientY); return; }
-  if(drag.m>8){ pan(dx,dy); } };
-cv.onpointerup=e=>{ touch.delete(e.pointerId); if(drag&&drag.m<=8) tap(e.clientX,e.clientY); drag=null; moving=null; if(e.pointerType!='mouse') mouse.on=0; };
+  if(drag.m>8) drag.turn?orbit(dx,dy):pan(dx,dy); };
+cv.onpointerup=e=>{ touch.delete(e.pointerId); if(drag&&drag.m<=8&&!drag.turn) tap(e.clientX,e.clientY); drag=null; moving=null; if(e.pointerType!='mouse') mouse.on=0; };
 cv.onpointercancel=e=>{ touch.delete(e.pointerId); drag=moving=null; };
 cv.addEventListener('wheel',e=>{ e.preventDefault(); wake(); const px=e.deltaY*(e.deltaMode==1?30:1); zoomAt(e.clientX,e.clientY,Math.exp(clamp(px,-150,150)*(e.ctrlKey?.01:.0016))); },{passive:false});
-const step=k=>{ wake(); if(chosen){ const q=screen(tmp.copy(chosen.g.position).setY(floor+chosen.def.box[1]/2)); zoomAt(q.x,q.y,k); } else zoomAt(W/2,H/2,k); }; $('#in').onclick=()=>step(.75); $('#out').onclick=()=>step(1/.75); cv.onpointerleave=()=>mouse.on=0;
-$('#call').onclick=()=>{ wake(); const p=V(want.f.x,clamp(want.f.y,floor+1.6,top-1.6),.6), q=screen(p); ripple(q.x,q.y); callFish(p); };
+const step=k=>{ wake(); if(chosen){ const q=screen(tmp.copy(chosen.g.position).setY(floor+chosen.def.box[1]/2)); zoomAt(q.x,q.y,k); } else zoomAt(W/2,H/2,k); }; $('#tilt').onclick=()=>{ wake(); held=null; want.y=want.y>.3?0:.62; before=want.y; settle(); }; $('#in').onclick=()=>step(.75); $('#out').onclick=()=>step(1/.75); cv.onpointerleave=()=>mouse.on=0;
+$('#call').onclick=()=>{ wake(); const p=V(want.f.x,clamp(want.f.y,floor+1.6,top-1.6),clamp(want.f.z,Z0+2,Z1-1.5)), q=screen(p); ripple(q.x,q.y); callFish(p); };
 addEventListener('keydown',e=>{ wake(); if(keys(e)||e.target.matches?.('input')) return; if(!e.ctrlKey&&!e.metaKey){ if(e.key=='-'||e.key=='_') step(1/.75); if(e.key=='='||e.key=='+') step(.75); } const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key]; if(m&&!e.target.closest?.('#panel')) pan(...m); });
 
 /* ---------- what you own, saved in this browser and to your account ---------- */
 const FISH={goldfish:['Goldfish',20,'Cheerful and curious. First to greet you.'],puffer:['Puffer',25,'Shy but sweet. Puffs up when surprised.'],angelfish:['Angelfish',30,'Graceful. Loves weaving through kelp.'],catfish:['Catfish',25,'Always half asleep. Adores a good log.'],tetra:['Tetra',8,'Tiny and playful. Joins the shoal.']};
 const NAMES='Biscuit Marmalade Pip Noodle Waffles Clementine Bubbles Olive Pudding Mango Dot Fig Sprout Tofu Peaches Button Mochi Clover Pickle Sunny Widget Truffle Bean Poppy Dumpling Hazel Ziggy Maple Pebble Juno'.split(' ');
-const MAXF=10, MAXT=10, MAXD=8, SKEY='fishtank-save'; let save, fresh=false, uid=1;
+const MAXF=10, MAXT=10, MAXD=20, SKEY='fishtank-save'; let save, fresh=false, uid=1;
 const nid=()=>Date.now().toString(36)+(uid++).toString(36), clone=o=>JSON.parse(JSON.stringify(o));
 const newName=()=>pick(NAMES.filter(n=>!save.fish.some(f=>f.name==n)).concat(save.fish.length>=NAMES.length?NAMES:[]));
 function starter(){ save={v:1,at:0,pearls:120,free:false,fish:[],decor:[]}; for(const k of ['goldfish','puffer','angelfish','catfish','tetra','tetra','tetra','tetra','tetra']) save.fish.push({id:nid(),kind:k,pal:0,name:newName(),on:true}); return save; }
@@ -661,7 +667,8 @@ const halo=new THREE.Mesh(new THREE.RingGeometry(.90,1,64).rotateX(-Math.PI/2),n
 function marker(t){ halo.visible=!!chosen; if(!chosen) return; const b=chosen.def.box, k=unit()*(1+.03*Math.sin(t*4)); halo.position.set(chosen.g.position.x,floor+.02,chosen.g.position.z); halo.rotation.y=chosen.rec.rot; halo.scale.set(b[0]*.66*k,1,Math.max(1.1,b[2]*.95)*k); }
 function aimRay(x,y){ ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera); }
 function hitDecor(x,y){ aimRay(x,y); const h=ray.intersectObjects(decors.map(d=>d.proxy),false)[0]; return h?decors.find(d=>d.proxy==h.object):null; }
-function select(d){ chosen=d||null; moving=null; $('#edit').hidden=!d; $('#bar').hidden=!!d; if(d){ $('#edit strong').textContent=d.def.name; showPanel(null); show(d); wake(); } }
+let before=null;
+function select(d){ if(d&&!chosen){ before=want.y; want.y=Math.max(want.y,.46); held=null; } if(!d&&chosen&&before!==null&&want.y>.3){ want.y=before; settle(); } chosen=d||null; moving=null; $('#edit').hidden=!d; document.body.classList.toggle('editing',!!d); $('#bar').hidden=!!d; if(d){ $('#edit strong').textContent=d.def.name; showPanel(null); show(d); wake(); } }
 const sandPlane=new THREE.Plane(V(0,1,0),-floor);
 function grab(x,y){ aimRay(x,y); if(!ray.intersectObject(chosen.proxy,false)[0]) return; const q=screen(chosen.g.position); moving={ox:q.x-x,oy:q.y-y,was:clone(chosen.rec),begun:false}; }
 function haul(x,y){ aimRay(x+moving.ox,y+moving.oy); const p=ray.ray.intersectPlane(sandPlane,V(0,0)), [a,b]=zr(); if(!p) return; if(!moving.begun){ moving.begun=true; free(chosen); offer(moving.was); }
@@ -723,7 +730,7 @@ function frame(real){
   live(dt); all.forEach((f,i)=>pose(f,i,dt,t));
   const g=1-Math.exp(-(calm<1?60:7)*real); look.f.lerp(want.f,g); look.d+=(want.d-look.d)*g; look.x+=(want.x-look.x)*g; look.y+=(want.y-look.y)*g;
   const sway=calm<1?0:Math.sin(t*.07)*.03*Math.min(1,look.d/D); look.x+=sway; camera.position.copy(look.f).addScaledVector(facing(look,tmpV),look.d); look.x-=sway; camera.lookAt(look.f); camera.updateMatrixWorld();
-  G.uD.value=camera.position.z; G.uPx.value=2*TAN/H*clamp(H/800,.62,1.25)*Math.min(1.35,(6.6/(look.d*2*TAN))**.45);
+  bg.material.uniforms.uUp.value=(Math.tan(TILT+look.y)-Math.tan(TILT))/(2*TAN); G.uD.value=camera.position.z; G.uPx.value=2*TAN/H*clamp(H/800,.62,1.25)*Math.min(1.35,(6.6/(look.d*2*TAN))**.45);
   for(const b of bubbles){ b.y+=b.v*dt; if(b.y>1) b.y=0; b.m.position.set(b.x*half*1.1+Math.sin(t+b.x*9)*.12,floor+b.y*(top-floor)*1.5,b.z*zoom); b.m.scale.setScalar(b.r*zoom**.4*(1+.4*b.y)); }
   if((idle+=real)>8&&!chosen&&$('#panel').hidden&&!$('#bar').matches(':focus-within')) document.body.classList.add('away');
   pearls(real,t); marker(t); reflect();
@@ -733,7 +740,7 @@ build(); layout(); try{ localStorage.removeItem('fishtank-zoom'); }catch(e){} ad
 school.p.set(half*.35,floor*.3,.2); school.goal.set(-half*.4,.3,0); school.t=9;
 restore();
 let last=performance.now(); msg.remove(); renderer.setAnimationLoop(n=>{ const dt=Math.min(.05,Math.max(0,(n-last)/1000)); last=n; frame(dt); });
-window.__tank={decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
+window.__tank={orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
 </script>
 </body>
 </html>
