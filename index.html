@@ -27,6 +27,15 @@ canvas:active{cursor:grabbing}
 #cam{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;background:var(--paper);border-radius:28px;padding:7px;transition:opacity .8s}
 #cam [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #cam svg{display:block;margin:auto}
+#mood{position:fixed;z-index:2;left:50%;bottom:92px;translate:-50% 0;width:360px;max-width:calc(100% - 24px);background:var(--paper);border-radius:28px;padding:14px 16px 16px}
+#mood h2{margin:0 0 8px;font-size:20px;line-height:1.2;font-weight:800}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.picks .btn{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px}
+.picks i{width:32px;height:32px;border-radius:50%;flex:none}
+#mood [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.snd{display:flex;gap:14px;align-items:center}
+.snd input{flex:1;height:44px;accent-color:var(--coral)}
+.night #tip{color:#e8f2ff}
 #edit strong{padding:0 6px 0 12px;font-size:20px}
 .z{width:44px;padding:0;font-size:24px;line-height:1}
 #purse{position:fixed;top:16px;right:16px;margin:0;background:var(--paper);border-radius:22px;padding:7px 18px;font-weight:800;font-size:20px;line-height:1.5}
@@ -78,7 +87,8 @@ canvas:active{cursor:grabbing}
 <p id="msg">Filling the tank…</p>
 <p id="tip">Scroll or pinch to zoom, drag to move, and right-drag or twist two fingers to turn. Tap a fish to say hello, or pop pearl bubbles to earn pearls.</p>
 <p id="purse"><span class="pearl" aria-hidden="true"></span><span id="pearls">0</span><span hidden> pearls</span></p>
-<div id="bar"><button class="btn hot" id="shop">Shop</button><button class="btn" id="mine">My tank</button><button class="btn" id="call">Call fish</button></div>
+<div id="bar"><button class="btn hot" id="shop">Shop</button><button class="btn" id="mine">My tank</button><button class="btn" id="call">Call fish</button><button class="btn" id="moodbtn" aria-expanded="false" aria-controls="mood">Mood</button></div>
+<section id="mood" aria-label="Mood" hidden><h2>Light</h2><div class="picks" role="group" aria-label="Light"><button class="btn" data-mood="day"><i style="background:linear-gradient(#a8ebe3,#4db8c4)"></i>Day</button><button class="btn" data-mood="sunset"><i style="background:linear-gradient(#ffcc99,#b8809e)"></i>Sunset</button><button class="btn" data-mood="night"><i style="background:linear-gradient(#335499,#162b5c)"></i>Night</button><button class="btn" data-mood="clock"><i style="background:linear-gradient(90deg,#8fdedd 50%,#1c3468 50%)"></i>By the clock</button></div><h2>Water sounds</h2><div class="snd"><button class="btn" id="snd" aria-pressed="false">Sound off</button><input id="vol" type="range" min="0" max="100" value="50" aria-label="Volume"></div></section>
 <div id="cam" role="group" aria-label="View"><button class="btn z" id="tilt" aria-pressed="false" aria-label="Look from above" title="Look from above"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 17 12 12l9.5 5-9.5 5z"/><path d="M12 1.5v7M8.8 5.8 12 9l3.2-3.2"/></svg></button><button class="btn z" id="in" aria-label="Zoom in" title="Zoom in">+</button><button class="btn z" id="out" aria-label="Zoom out" title="Zoom out">−</button></div>
 <div id="edit" role="group" aria-label="Move decoration" hidden><strong></strong><button class="btn z" id="tl" aria-label="Turn left" title="Turn left">↺</button><button class="btn z" id="tr" aria-label="Turn right" title="Turn right">↻</button><button class="btn" id="store">Put away</button><button class="btn hot" id="done">Done</button></div>
 <div id="toast" role="status" hidden><span></span><button class="btn">Undo</button></div>
@@ -101,10 +111,15 @@ const V=(x,y,z=0)=>new THREE.Vector3(x,y,z), C=h=>new THREE.Color(h);
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,1,1,400);
 
 /* ---------- shared look ---------- */
-const G={uTime:{value:0},uPx:{value:.001},uD:{value:12},uS:{value:12}};
+const G={uTime:{value:0},uPx:{value:.001},uD:{value:12},uS:{value:12},uNight:{value:0},uDusk:{value:0},uLamp:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,0,.001))},uLampC:{value:Array.from({length:8},()=>new THREE.Vector3(1,1,1))}};
+// Every surface passes through this: a warm wash at sunset, moonlit blues at night, and stepped pools of light round anything that glows.
+const grade=/*glsl*/`uniform float uNight,uDusk; uniform vec4 uLamp[8]; uniform vec3 uLampC[8];
+vec3 grade(vec3 c,vec3 w){ vec3 o=mix(c,c*vec3(1.02,.80,.76)+vec3(.05,.01,.03),uDusk); o=mix(o,c*vec3(.33,.43,.74)+vec3(.012,.035,.11),uNight);
+  if(uNight>.01){ vec3 l=vec3(0.); for(int i=0;i<8;i++){ float q=1.-length(w-uLamp[i].xyz)/uLamp[i].w; l+=uLampC[i]*(.45*max(0.,q)+.16*smoothstep(0.,.03,q)+.16*smoothstep(.33,.36,q)+.16*smoothstep(.62,.65,q)); } o+=c*min(l,vec3(1.1))*uNight*.52; }
+  return o; }`;
 const vert=/*glsl*/`
 uniform float uAmp,uPh,uL,uTurn,uTime,uPx; uniform vec4 uPush;
-varying vec3 vN,vP,vV; varying vec2 vUv;
+varying vec3 vN,vP,vV,vW; varying vec2 vUv;
 void main(){
   vec3 p=position; vP=p; vUv=uv;
   #ifdef BEND
@@ -119,7 +134,7 @@ void main(){
     vec4 wp=modelMatrix*vec4(p,1.); vec2 away=wp.xz-uPush.xz+vec2(.001); float near=length(vec3(away,(wp.y-uPush.y)*.55));
     wp.xz+=normalize(away)*uPush.w*.55*smoothstep(1.3,0.,near)*min(1.,p.y); mv=viewMatrix*wp;
   #endif
-  vN=normalize(normalMatrix*normal);
+  vN=normalize(normalMatrix*normal); vW=(modelMatrix*vec4(p,1.)).xyz;
   #ifdef OUTLINE
     mv.xyz+=vN*2.*uPx*-mv.z;
   #endif
@@ -147,11 +162,12 @@ catfish:`vec3 c=mix(uCol,uCol2,1.-smoothstep(-.17,-.14,p.y+.03*sin(p.x*5.)));
   return mix(c,uCol*vec3(.71,.60,.75),k*.75);`,
 tetra:`vec3 c=mix(vec3(1.,.93,.88),uCol,smoothstep(.02,.03,p.y));
   c=mix(c,uCol3,step(p.y,.025)*smoothstep(.06,.04,p.x+p.y*.5));
-  return mix(c,uCol2,1.-smoothstep(.028,.036,abs(p.y-.05+.12*p.x*p.x)));`
+  float st=1.-smoothstep(.028,.036,abs(p.y-.05+.12*p.x*p.x)); shine=st; return mix(c,uCol2,st);`
 };
 const frag=kind=>/*glsl*/`
 uniform vec3 uCol,uCol2,uCol3,uCheek; uniform float uRays,uCheekR,uGloss,uD,uS;
-varying vec3 vN,vP,vV; varying vec2 vUv;
+varying vec3 vN,vP,vV,vW; varying vec2 vUv; uniform vec4 uGlow; uniform float uPale; float shine=0.;
+${grade}
 vec3 pat(vec3 p){ ${patterns[kind]} }
 void main(){
   #ifdef OUTLINE
@@ -169,11 +185,15 @@ void main(){
   vec3 c=toy;
   #endif
   c=mix(c,vec3(.36,.77,.80),clamp((-vV.z-uD-1.5)/(uS*1.9),0.,.6)*FOG);
-  gl_FragColor=vec4(c,1.);
+  float own=max(uGlow.a,shine); vec3 lit=grade(c,vW); lit=mix(lit,max(lit,c*vec3(.70,.64,.86)+vec3(.01,.04,.11)),uPale*uNight);
+  #ifndef OUTLINE
+    lit+=vec3(.10,.16,.26)*rim*uNight; lit=mix(lit,mix(uGlow.rgb,base*1.12,step(uGlow.a,shine))*mix(.86,1.,b),own*uNight);
+  #endif
+  gl_FragColor=vec4(lit,1.);
 }`;
 const still={uPush:{value:new THREE.Vector4(0,-99,0,0)},uAmp:{value:0},uTurn:{value:0},uPh:{value:0},uL:{value:1}};
 function mat(kind,col,o={}){
-  const u={...G,uPush:still.uPush,...(o.f||still),uCol:{value:C(col)},uCol2:{value:C(o.col2??col)},uCol3:{value:C(o.col3??col)},uRays:{value:o.rays||0},uCheek:{value:o.cheek||V(99,99,99)},uCheekR:{value:o.cheekR||.01},uGloss:{value:o.gloss??0}};
+  const u={...G,uPush:still.uPush,...(o.f||still),uCol:{value:C(col)},uCol2:{value:C(o.col2??col)},uCol3:{value:C(o.col3??col)},uRays:{value:o.rays||0},uCheek:{value:o.cheek||V(99,99,99)},uCheekR:{value:o.cheekR||.01},uGloss:{value:o.gloss??0},uPale:{value:o.pale??0},uGlow:{value:o.glow?new THREE.Vector4(...C(o.glow).toArray(),1):new THREE.Vector4(0,0,0,0)}};
   return new THREE.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag(kind),side:o.outline?THREE.BackSide:THREE.FrontSide,
     defines:{FOG:o.fog?'1.':'0.',...(o.bend&&{BEND:1}),...(o.plant&&{PLANT:1}),...(o.outline&&{OUTLINE:1})}});
 }
@@ -301,24 +321,26 @@ function makeFish(kind,pal={}){
       (p.y>-.1?A:B).push(new THREE.CapsuleGeometry(.035,.07,6,12).applyMatrix4(new THREE.Matrix4().compose(p,new THREE.Quaternion().setFromUnitVectors(up,n),V(1,1,1)))); }
     K.nubs??=[mergeGeometries(A),mergeGeometries(B)]; fish.nubs=new THREE.Group(); fish.nubs.add(part(K.nubs[0],'flat',d.nubA||'#ffbf2b',{f:F}),part(K.nubs[1],'flat',d.nubB||'#ffeab8',{f:F}));
     g.add(fish.nubs); }
-  return fish;
+  return pale(fish,.9);
 }
+function pale(f,v){ f.g.traverse(m=>{ const u=m.material?.uniforms?.uPale; if(u) u.value=v; }); return f; } // how much moonlight something catches at night
 /* ---------- water, sand, plants, bubbles ---------- */
 const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...G,uAsp:{value:1},uUp:{value:0}},
   vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }`,
-  fragmentShader:`varying vec2 v; uniform float uTime,uAsp,uUp; void main(){
+  fragmentShader:`varying vec2 v; uniform float uTime,uAsp,uUp,uNight,uDusk; void main(){
     vec3 c=mix(vec3(.30,.72,.77),vec3(.66,.92,.89),smoothstep(.15,1.05,v.y-uUp));
+    c=mix(c,mix(vec3(.72,.50,.62),vec3(1.,.80,.60),smoothstep(.15,1.05,v.y-uUp)),uDusk); c=mix(c,mix(vec3(.085,.17,.36),vec3(.20,.33,.60),smoothstep(.15,1.1,v.y-uUp)),uNight);
     float x=(v.x-.5)*uAsp+(v.y-1.)*.42, a=0.;
     a+=smoothstep(.10,.09,abs(x+.55+.03*sin(uTime*.25))); a+=smoothstep(.045,.035,abs(x+.28+.03*sin(uTime*.2+1.))); a+=smoothstep(.16,.15,abs(x-.32+.04*sin(uTime*.18+2.))); a+=smoothstep(.05,.04,abs(x-.78));
-    c+=a*.055*smoothstep(.1,1.,v.y-uUp); gl_FragColor=vec4(c,1.); }`}));
+    c+=a*mix(vec3(.055),vec3(.035,.05,.075),uNight)*smoothstep(.1,1.,v.y-uUp); gl_FragColor=vec4(c,1.); }`}));
 bg.renderOrder=-10; bg.frustumCulled=false; scene.add(bg);
 const sand=new THREE.Mesh(new THREE.PlaneGeometry(500,400,1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{...G,uB:{value:new THREE.Vector2(20,14)}},
   vertexShader:`varying vec3 w; varying float z; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; p=viewMatrix*p; z=-p.z; gl_Position=projectionMatrix*p; }`,
-  fragmentShader:`varying vec3 w; varying float z; uniform float uTime; uniform vec2 uB;
+  fragmentShader:`varying vec3 w; varying float z; uniform float uTime; uniform vec2 uB; ${grade}
   void main(){ vec3 c=vec3(1.,.86,.64); vec2 q=w.xz*1.15; float t=uTime*.35;
     q+=.55*vec2(sin(q.y*1.3+t),cos(q.x*1.2-t)); q+=.35*vec2(sin(q.y*2.3-t*1.3),cos(q.x*2.1+t));
-    float k=abs(sin(q.x*1.6)*cos(q.y*1.6)); c=mix(c,vec3(1.,.95,.80),smoothstep(.10,.06,k));
-    gl_FragColor=vec4(c,1.-smoothstep(0.,26.,length(max(vec2(0.),vec2(abs(w.x),-w.z)-uB)))); }`,transparent:true,depthWrite:false})); sand.renderOrder=-5;
+    float k=abs(sin(q.x*1.6)*cos(q.y*1.6)); c=mix(c,vec3(1.,.95,.80),smoothstep(.10,.06,k)*(1.-.45*uNight));
+    gl_FragColor=vec4(grade(c,w),1.-smoothstep(0.,26.,length(max(vec2(0.),vec2(abs(w.x),-w.z)-uB)))); }`,transparent:true,depthWrite:false})); sand.renderOrder=-5;
 scene.add(sand);
 const decor=new THREE.Group(); scene.add(decor);
 function plant(x,z,h,n,col,tip,min){ const G0=new THREE.Group(); G0.userData={fx:x,z,min,s:V(1,1,1)}; decor.add(G0); for(let i=0;i<n;i++){ const b=(i-(n-1)/2), H=h*(1-.13*Math.abs(b)), w=.17;
@@ -331,8 +353,8 @@ rock(-.72,-2.9,.5,'#8f9bd0'); rock(.74,-2.7,.4,'#b6a0d8'); rock(1.0,-2.5,.28,'#8
 plant(-.36,-3.6,1.5,4,'#ff7f8f','#ffc0b0',1.3); plant(.28,-4.4,1.7,3,'#f59f5b','#ffd58a',1.5); plant(-.08,-5.2,1.5,5,'#3fae7a','#8fdc8f',2); rock(-.27,-3.3,.34,'#b6a0d8',1.35); rock(.36,-4,.4,'#8f9bd0',1.7);
 plant(-1.35,-3.4,2.6,4,'#3fae7a','#8fdc8f'); plant(1.32,-3.8,2.4,4,'#3fae7a','#8fdc8f'); plant(-1.75,-4.4,2.2,4,'#ff7f8f','#ffc0b0'); plant(1.75,-4.6,2.2,3,'#f59f5b','#ffd58a'); rock(-1.2,-2.9,.42,'#b6a0d8'); rock(1.5,-3.2,.5,'#8f9bd0');
 const bubbles=[]; const bubG=new THREE.SphereGeometry(1,24,16);
-const bubM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`varying vec3 n; void main(){ n=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader:`varying vec3 n; void main(){ float r=1.-n.z; float a=.16+.62*smoothstep(.55,.62,r); a=max(a,smoothstep(.955,.965,dot(normalize(n),normalize(vec3(-.45,.55,.7))))); gl_FragColor=vec4(vec3(.95,1.,1.),a); }`});
+const bubM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uNight:G.uNight},vertexShader:`varying vec3 n; void main(){ n=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`varying vec3 n; uniform float uNight; void main(){ float r=1.-n.z; float a=.16+.62*smoothstep(.55,.62,r); a=max(a,smoothstep(.955,.965,dot(normalize(n),normalize(vec3(-.45,.55,.7))))); gl_FragColor=vec4(mix(vec3(.95,1.,1.),vec3(.50,.68,.95),uNight),a*(1.-.25*uNight)); }`});
 for(let i=0;i<34;i++){ const m=new THREE.Mesh(bubG,bubM); scene.add(m); bubbles.push({m,x:(Math.random()-.5)*2,z:-1-Math.random()*5,y:Math.random(),v:.05+Math.random()*.05,r:.05+Math.random()*.10}); }
 
 /* ---------- cast ---------- */
@@ -406,11 +428,11 @@ const T=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>g.applyMatrix4(new THREE.Matrix4().compo
 const box=(w,h,d,r=.07)=>new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)), cyl=(a,b,h,n=36)=>new THREE.CylinderGeometry(a,b,h,n), orb=r=>new THREE.SphereGeometry(r,28,20), ring=(R,r,arc=Math.PI*2)=>new THREE.TorusGeometry(R,r,16,56,arc);
 function kit(list,o={}){ // many shapes, one mesh per colour, with smooth outlines
   const by=new Map(), g=new THREE.Group();
-  for(const [geo,c] of list){ let q=geo.index?geo.toNonIndexed():geo; for(const n of Object.keys(q.attributes)) if(n!='position') q.deleteAttribute(n); by.set(c,[...(by.get(c)||[]),q]); }
-  for(const [c,a] of by){ const m=a.length>1?mergeGeometries(a):a[0], hull=mergeVertices(m.clone(),1e-3); hull.computeVertexNormals(); m.computeVertexNormals(); g.add(part(toCreasedNormals(m,.65),'flat',c,{...o,hull})); }
+  for(const [geo,col,gl] of list){ const c=col+(gl?'|'+gl:''); let q=geo.index?geo.toNonIndexed():geo; for(const n of Object.keys(q.attributes)) if(n!='position') q.deleteAttribute(n); by.set(c,[...(by.get(c)||[]),q]); }
+  for(const [id,a] of by){ const [c,glow]=id.split('|'), m=a.length>1?mergeGeometries(a):a[0], hull=mergeVertices(m.clone(),1e-3); hull.computeVertexNormals(); m.computeVertexNormals(); g.add(part(toCreasedNormals(m,.65),'flat',c,{...o,hull,glow})); }
   return g; }
 const DECOR={
-castle:{name:'Castle',price:45,text:'Fish swim through the gate and peek out of the window.',box:[4.9,4.9,1.6],r:2.6,front:.6,cap:2,school:1,who:['goldfish','puffer','catfish'],rot:.12,
+castle:{name:'Castle',price:45,text:'Fish swim through the gate and peek out of the window.',box:[4.9,4.9,1.6],r:2.6,front:.6,cap:2,school:1,who:['goldfish','puffer','catfish'],rot:.12,lights:[{p:[-1.85,2.6,1.2],r:3.4,c:[1,.72,.35]},{p:[1.85,2.6,1.2],r:3.4,c:[1,.72,.35]}],
   rocks:[[-1.85,.9,0,.8],[1.85,.9,0,.8],[-1.85,2.7,0,.8],[1.85,2.7,0,.8],[-1.1,2.6,0,.45],[1.1,2.6,0,.45],[0,3.8,0,.35]],
   build(){ const s=new THREE.Shape(); s.moveTo(-1.6,0); s.lineTo(-.8,0); s.lineTo(-.8,1.05); s.absarc(0,1.05,.8,Math.PI,0,true); s.lineTo(.8,0); s.lineTo(1.6,0); s.lineTo(1.6,3.7); s.lineTo(-1.6,3.7); s.closePath();
     const h=new THREE.Path(); h.absarc(0,2.76,.66,0,Math.PI*2,true); s.holes.push(h);
@@ -418,7 +440,7 @@ castle:{name:'Castle',price:45,text:'Fish swim through the gate and peek out of 
     L.push([T(ring(.80,.10,Math.PI),0,1.05,.36),'#b7a2ec'],[T(cyl(.10,.10,1.05,14),-.8,.52,.36),'#b7a2ec'],[T(cyl(.10,.10,1.05,14),.8,.52,.36),'#b7a2ec'],[T(ring(.68,.10),0,2.76,.36),'#b7a2ec']);
     for(const x of [-1.05,-.35,.35,1.05]) L.push([T(box(.42,.42,.74),x,3.86,0),'#e7dcff']);
     for(const x of [-1.85,1.85]){ L.push([T(cyl(.62,.72,3.7),x,1.85,0),'#f3ecff'],[T(cyl(.76,.70,.30),x,3.72,0),'#b7a2ec'],[T(new THREE.ConeGeometry(.86,1.2,40),x,4.45,0),'#ff8177'],[T(orb(.13),x,5.08,0),'#ffd45c'],[T(cyl(.80,.86,.22),x,.10,0),'#b7a2ec']);
-      L.push([T(box(.26,.5,.12,.12),x,2.7,.62),'#6f5fb5'],[T(box(.42,.17,.1),x-.18,1.2,.63,0,-.28),'#d8c8fa'],[T(box(.36,.17,.1),x+.2,1.72,.62,0,.3),'#d8c8fa']); }
+      L.push([T(box(.26,.5,.12,.12),x,2.7,.62),'#6f5fb5','#ffd88a'],[T(box(.42,.17,.1),x-.18,1.2,.63,0,-.28),'#d8c8fa'],[T(box(.36,.17,.1),x+.2,1.72,.62,0,.3),'#d8c8fa']); }
     for(const [x,y] of [[-1.05,1.75],[1.08,2.1],[-1.1,3.1],[1.1,.6]]) L.push([T(box(.36,.17,.08),x,y,.37),'#d8c8fa']);
     return kit(L); },
   plan(f){ if(f.kind!='catfish'&&Math.random()<.5) return {oneWay:1,pts:[[rnd(-.6,.6),2.5,-2.1],[0,2.76,-1.0],[0,2.78,-.02],[0,2.76,.8],[rnd(-1,1),2.5,2.3]],stops:{2:{hold:rnd(3.5,6),hello:.3}}};
@@ -432,7 +454,7 @@ chest:{name:'Bubble chest',price:30,text:'Opens every so often. Fish ride the bu
     d.bub=[]; if(!d.thumb) for(let i=0;i<16;i++){ const m=new THREE.Mesh(bubG,bubM); m.visible=false; scene.add(m); d.bub.push({m,on:false,y:0,x:0,s:rnd(.08,.2),v:rnd(.9,1.5),q:rnd(0,9)}); }
     return g; },
   gone(d){ for(const b of d.bub) b.m.removeFromParent(); },
-  tick(d,dt,t){ d.cd-=dt; d.open-=dt; if(d.cd<0){ d.cd=rnd(18,28); d.open=7; for(const f of agents) if(d.users.size<3&&(f.state=='wander'||f.state=='rest')&&Math.random()<.6) begin(f,'play',d); }
+  tick(d,dt,t){ d.cd-=dt; d.open-=dt; if(d.cd<0){ d.cd=rnd(18,28); d.open=7; chirp('chest',d.g.position); for(const f of agents) if(d.users.size<3&&(f.state=='wander'||f.state=='rest')&&Math.random()<.6) begin(f,'play',d); }
     d.a=damp(d.a,d.open>0?1:0,d.open>0?5:2.5,dt); d.lid.rotation.x=-1.15*d.a; const w=toWorld(d,[0,1,0]);
     for(const b of d.bub){ if(!b.on){ if(d.open>0&&Math.random()<dt*1.4){ b.on=true; b.y=w.y; b.x=rnd(-.5,.5); } else continue; } b.y+=b.v*dt*pace; const up=(b.y-w.y); b.m.position.set(w.x+(b.x+Math.sin(t*1.6+b.q)*.18*Math.min(1,up))*size*1.6,b.y,w.z+Math.cos(t*1.3+b.q)*.15); b.m.scale.setScalar(b.s*(1+up*.05)); b.m.visible=true; if(b.y>top+.4){ b.on=false; b.m.visible=false; } } },
   plan(f,d){ const hi=Math.max(2.4,(top-floor)/unit()-f.low*.8-1.1), s=Math.random()<.5?1:-1, P=[[1.9*s,1.3,1.3]], n=7; for(let i=0;i<=n;i++){ const a=s*(i*1.15+.6), r=.62+.25*(i/n); P.push([Math.cos(a)*r*s,lerp(1.75+f.low*.2,hi,i/n),Math.sin(a*s)*r*.8]); } P.push([-2.2*s,hi-.4,.9]);
@@ -458,7 +480,7 @@ arch:{name:'Rainbow arch',price:25,text:'A coral rainbow. Fish loop through it a
 mirror:{name:'Looking glass',price:35,text:'Every fish thinks it has made a new friend.',box:[2.5,2.9,.9],r:1.3,front:.5,cap:1,who:['goldfish','puffer','angelfish','catfish'],rot:.3,rocks:[[0,1.5,0,1.0]],
   build(d){ const g=kit([[T(ring(1.08,.15),0,1.6,0),'#ff9db0'],[T(cyl(1.08,1.08,.10,48).rotateX(Math.PI/2),0,1.6,-.06),'#e58ba4'],[T(cyl(.12,.18,.5,20),0,.35,0),'#ff9db0'],[T(orb(.55).scale(1.3,.4,1),0,.08,0),'#ff9db0'],[T(orb(.2),0,2.82,0),'#ffd05a'],[T(orb(.12),-.34,2.74,0),'#fff3f8'],[T(orb(.12),.34,2.74,0),'#fff3f8']]);
     d.on={value:0}; const m=new THREE.Mesh(new THREE.CircleGeometry(1,56),new THREE.ShaderMaterial({uniforms:{...G,uTex:{value:glass.rt.texture},uOn:d.on},vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader:`varying vec2 v; uniform sampler2D uTex; uniform float uOn,uTime; void main(){ vec3 c=mix(vec3(.62,.90,.92),vec3(.88,.99,.98),smoothstep(.1,.9,v.y)); vec4 t=texture2D(uTex,vec2(1.-v.x,v.y)); c=mix(c,t.rgb,t.a*uOn); float s=v.x+v.y*.6+.05*sin(uTime*.4); c+=.16*(smoothstep(.02,0.,abs(s-.55)-.05)+smoothstep(.02,0.,abs(s-.74)-.015)); gl_FragColor=vec4(c,1.); }`})); m.position.set(0,1.6,.03); g.add(m); return g; },
+      fragmentShader:`varying vec2 v; uniform sampler2D uTex; uniform float uOn,uTime,uNight; void main(){ vec3 c=mix(vec3(1.),vec3(.26,.42,.76),uNight)*mix(vec3(.62,.90,.92),vec3(.88,.99,.98),smoothstep(.1,.9,v.y)); vec4 t=texture2D(uTex,vec2(1.-v.x,v.y)); c=mix(c,t.rgb,t.a*uOn); float s=v.x+v.y*.6+.05*sin(uTime*.4); c+=.16*(1.-.5*uNight)*(smoothstep(.02,0.,abs(s-.55)-.05)+smoothstep(.02,0.,abs(s-.74)-.015)); gl_FragColor=vec4(c,1.); }`})); m.position.set(0,1.6,.03); g.add(m); return g; },
   tick(d,dt){ d.on.value=damp(d.on.value,glass.fish&&glass.at==d?1:0,5,dt); },
   plan(f,d){ const s=Math.random()<.5?1:-1, y=Math.max(1.5,f.low); return {oneWay:1,pts:[[2.7*s,y+.2,1.9],[1.75*s,y,1.25],[2.6*s,y+.4,2.0]],stops:{1:{hold:rnd(6,9),at:[0,1.6,0],hello:.8,start(){ if(!glass.fish){ glass.fish=f; glass.at=d; f.g.traverse(o=>o.layers.enable(1)); } },stop(){ if(glass.fish==f) glass.fish=null; }}}}; }},
 hammock:{name:'Leaf hammock',price:30,text:'The best nap in the tank. Fish take turns.',box:[3.7,2.2,1.5],r:1.9,front:.8,cap:1,who:['puffer','catfish','goldfish','catfish'],rot:.08,rocks:[[-1.7,.9,0,.3],[1.7,.9,0,.3],[0,.8,0,.6]],
@@ -474,7 +496,7 @@ const unit=()=>size/.62;
 const glass={fish:null,at:null,rt:new THREE.WebGLRenderTarget(320,320,{samples:4}),cam:new THREE.PerspectiveCamera(34,1,.05,30)}; glass.cam.layers.set(1);
 const zr=()=>[Z0+1.2,Z1-.8];
 const toWorld=(d,p)=>{ const c=Math.cos(d.g.rotation.y), s=Math.sin(d.g.rotation.y), k=unit(); return V(d.g.position.x+(p[0]*c+p[2]*s)*k,d.g.position.y+p[1]*k,d.g.position.z+(-p[0]*s+p[2]*c)*k); };
-function addDecor(rec){ const def=DECOR[rec.kind], d={rec,def,users:new Set(),pop:0,sh:disc()}; d.g=new THREE.Group(); d.g.add(def.build(d));
+function addDecor(rec){ const def=DECOR[rec.kind], d={rec,def,users:new Set(),pop:0,sh:disc()}; d.g=new THREE.Group(); d.g.add(def.build(d)); pale(d,.38);
   d.proxy=new THREE.Mesh(new THREE.BoxGeometry(...def.box)); d.proxy.position.y=def.box[1]/2; d.proxy.visible=false; d.g.add(d.proxy); scene.add(d.g,d.sh); decors.push(d); seat(); return d; }
 function free(d){ for(const f of [...d.users]) begin(f,'wander'); if(school.path) school.path=null; }
 function removeDecor(d){ free(d); decors.splice(decors.indexOf(d),1); d.def.gone?.(d); trash(d.g); trash(d.sh); seat(); }
@@ -512,7 +534,7 @@ function roam(f){ const l=lim(f), x=halfAt(0)-f.r*size; let nx=rnd(-x,x); if(Mat
   inside(f,f.goal.set(nx,lerp(l.lo,l.hi,rnd(...f.band)),clamp(f.p.z+rnd(-4.5,4.5),Z0+.6,Z1))); }
 function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.rail=f.next=null; f.nap=false; f.state=s; f.face=null; f.nose=0; f.want=f.speed; f.done=false; const l=lim(f), right=Math.cos(f.yaw)>0;
   if(s=='wander'){ f.t=22; roam(f); }
-  if(s=='rest'){ f.t=rnd(5,10); f.goal.copy(f.p); f.face=right?-.45:-2.7; }
+  if(s=='rest'){ f.t=rnd(5,10)*(1+(f.kind=='catfish'?0:1.5*night)); f.goal.copy(f.p); f.face=right?-.45:-2.7; }
   if(s=='greet'){ f.t=rnd(8,11)+(Z1-f.p.z)*1.3; inside(f,f.goal.set(f.p.x*.5+rnd(-.8,.8),lerp(l.lo,l.hi,f.kind=='catfish'?0:.45),Z1)); f.face=right?-1.15:-2.0; }
   if(s=='visit'){ f.t=rnd(7,11); f.want=f.speed*1.2; f.pal=pick(all.filter(o=>o!=f&&(f.kind!='catfish'||o.kind!='tetra'))); if(!f.pal) return begin(f,'wander'); }
   if(s=='nibble'){ f.t=rnd(11,15); inside(f,f.goal.set(f.p.x+rnd(-2,2),floor,f.p.z+rnd(-1,2))); f.face=right?-.5:-2.65; f.nose=f.kind=='catfish'?-.14:-.5; }
@@ -521,9 +543,9 @@ function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.
   if(s=='come'){ f.t=6+Math.min(12,f.p.distanceTo(call.p)*.8); f.want=f.speed*2; const i=agents.indexOf(f); inside(f,f.goal.copy(call.p).add(V(Math.cos(i*1.6+.6)*1.45*size,Math.sin(i*1.6+.6)*1.1*size,i*.12))); f.face=right?-1.0:-2.15; }
 }
 function choose(f){ if(f.state=='wander'&&--f.hops>0) return begin(f,'wander'); f.hops=1+(0|Math.random()*3);
-  let k=Object.entries(f.like).filter(([n])=>(n!=f.state||n=='wander')&&(n!='play'||decors.some(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap))), s=Math.random()*k.reduce((a,b)=>a+b[1],0); for(const [n,w] of k) if((s-=w)<=0) return begin(f,n); begin(f,'wander'); }
-const hello=f=>{ for(const o of f.kind=='tetra'?shoal:[f]) if(o.trick>1){ o.trick=0; if(o.kind=='tetra'&&!school.path) school.av=5; } };
-function callFish(p){ call={p,t:12}; school.goal.copy(p).add(V(0,-.9*size)); school.t=11; school.pause=0; school.path=null;
+  let k=Object.entries(f.like).filter(([n])=>(n!=f.state||n=='wander')&&(n!='play'||decors.some(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap))), m=([n,w])=>w*(n=='rest'?(f.kind=='catfish'?1-.8*night:1+4*night):n=='greet'?1-.5*night:1), s=Math.random()*k.reduce((a,b)=>a+m(b),0); for(const e of k) if((s-=m(e))<=0) return begin(f,e[0]); begin(f,'wander'); }
+const hello=(f,you)=>{ if(you) chirp('hello',f.p); for(const o of f.kind=='tetra'?shoal:[f]) if(o.trick>1){ o.trick=0; if(o.kind=='tetra'&&!school.path) school.av=5; } };
+function callFish(p){ chirp('call',p); call={p,t:12}; school.goal.copy(p).add(V(0,-.9*size)); school.t=11; school.pause=0; school.path=null;
   for(const f of agents){ f.wait=(1-f.bold)*2.2+rnd(0,.4); if(f.kind=='puffer'&&f.p.distanceTo(p)<1.3) hello(f); } }
 
 /* ---------- swimming ---------- */
@@ -598,7 +620,7 @@ function pose(f,i,dt,t){
   for(const p of f.pecs) p.q.rotation.set(p.z*.25,p.z*(.66+.34*Math.sin(t*(2.6+2.4*(1-Math.min(1,go)))+s+bump*T*18)),0);
   f.whisk?.forEach((w,j)=>w.rotation.set(Math.sin(t*1.1+j)*.10,Math.sin(t*.9+j*1.7)*.10,0));
   f.blink-=dt; if(f.blink<-.24) f.blink=1.8+Math.random()*4;
-  const b=f.blink<0?Math.sin(Math.PI*Math.min(1,-f.blink/.24)):0, open=-1.62, base=lerp(cat?-.42:open,cat?.35:.15,f.sleep), lid=lerp(base,open,Math.min(1,bump*1.6));
+  const b=f.blink<0?Math.sin(Math.PI*Math.min(1,-f.blink/.24)):0, open=-1.62, base=lerp(cat?lerp(-.42,-1.25,night):open,cat?.35:.15,f.sleep), lid=lerp(base,open,Math.min(1,bump*1.6));
   g.updateMatrixWorld(); let look=f.look;
   if(mouse.on&&f.sleep<.5){ const q=screen(f.p), dx=(mouse.x-q.x)/H, dy=-(mouse.y-q.y)/H; if(Math.hypot(dx,dy)<.34) look=V(dx*4,dy*4,1.2); }
   for(const e of f.eyes){ e.lid.rotation.x=lerp(lid,1.25,b); e.lid.visible=e.lid.rotation.x>-1.4;
@@ -613,7 +635,7 @@ const cv=$('#c'), ray=new THREE.Raycaster(), plane=new THREE.Plane(V(0,0,1),-.3)
 const wake=()=>{ idle=0; document.body.classList.remove('away'); };
 function ripple(x,y){ const r=document.createElement('i'); r.className='rip'; r.style.left=x+'px'; r.style.top=y+'px'; document.body.append(r); setTimeout(()=>r.remove(),1300); }
 function tap(x,y){ if(popPearl(x,y)) return; if(chosen){ const d=hitDecor(x,y); if(d!=chosen) select(d); return; } let best=null; for(const f of all){ const q=screen(f.p), px=Math.max(20,f.r*size*perUnit(f.p)*(f.kind=='tetra'?1.2:.85)); if(Math.hypot(q.x-x,q.y-y)<px&&(!best||f.p.z>best.p.z)) best=f; }
-  if(best) return hello(best);
+  if(best) return hello(best,1);
   const d=hitDecor(x,y); if(d) return select(d);
   ripple(x,y); ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera); const p=under(x,y).clone(); if(p.y<floor+.2) p.y=floor+1.5; callFish(p.clamp(V(-halfAt(p.z)*.85,floor+.6,Z0+1),V(halfAt(p.z)*.85,top-.8,Z1-1))); }
 const touch=new Map(); let pinch=0, mid=null;
@@ -637,14 +659,14 @@ const NAMES='Biscuit Marmalade Pip Noodle Waffles Clementine Bubbles Olive Puddi
 const MAXF=10, MAXT=10, MAXD=20, SKEY='fishtank-save'; let save, fresh=false, uid=1;
 const nid=()=>Date.now().toString(36)+(uid++).toString(36), clone=o=>JSON.parse(JSON.stringify(o));
 const newName=()=>pick(NAMES.filter(n=>!save.fish.some(f=>f.name==n)).concat(save.fish.length>=NAMES.length?NAMES:[]));
-function starter(){ save={v:1,at:0,pearls:120,free:false,fish:[],decor:[]}; for(const k of ['goldfish','puffer','angelfish','catfish','tetra','tetra','tetra','tetra','tetra']) save.fish.push({id:nid(),kind:k,pal:0,name:newName(),on:true}); return save; }
+function starter(){ save={v:1,at:0,pearls:120,free:false,mood:'day',sound:false,vol:50,fish:[],decor:[]}; for(const k of ['goldfish','puffer','angelfish','catfish','tetra','tetra','tetra','tetra','tetra']) save.fish.push({id:nid(),kind:k,pal:0,name:newName(),on:true}); return save; }
 function tidy(o){ // accept only what we understand
   if(!o||o.v!==1||!Array.isArray(o.fish)||!Array.isArray(o.decor)) return null; const num=(x,a,b,d)=>Number.isFinite(x)?clamp(x,a,b):d; let f=0,t=0,q=0;
-  return {v:1,at:num(o.at,0,1e15,0),pearls:Math.round(num(o.pearls,0,99999,120)),free:!!o.free,
+  return {v:1,at:num(o.at,0,1e15,0),pearls:Math.round(num(o.pearls,0,99999,120)),free:!!o.free,mood:Object.hasOwn(MOODS,o.mood)?o.mood:'day',sound:!!o.sound,vol:num(o.vol,0,100,50),
     fish:o.fish.filter(x=>x&&Object.hasOwn(FISH,x.kind)).slice(0,200).map(x=>({id:String(x.id),kind:x.kind,pal:num(0|x.pal,0,PAL[x.kind].length-1,0),name:String(x.name??'').slice(0,18),on:!!x.on&&(x.kind=='tetra'?++t<=MAXT:++f<=MAXF)})),
     decor:o.decor.filter(x=>x&&Object.hasOwn(DECOR,x.kind)).slice(0,200).map(x=>({id:String(x.id),kind:x.kind,fx:num(x.fx,-1,1,0),fz:num(x.fz,0,1,.5),rot:num(x.rot,-7,7,0),on:!!x.on&&++q<=MAXD}))}; }
 function restore(){ let o=null; try{ o=tidy(JSON.parse(localStorage.getItem(SKEY))); }catch(e){} fresh=!o; save=o||starter(); populate(); cloud(); }
-function populate(){ select(null); for(const d of [...decors]) removeDecor(d); for(const f of [...all]) leave(f); for(const r of save.decor) if(r.on) addDecor(r); for(const r of save.fish) if(r.on) join(r); purse(); }
+function populate(){ select(null); for(const d of [...decors]) removeDecor(d); for(const f of [...all]) leave(f); for(const r of save.decor) if(r.on) addDecor(r); for(const r of save.fish) if(r.on) join(r); purse(); moodUI(); }
 let ref=null, seenAt=0, timer=0, busy=false;
 function keep(){ save.at=Date.now(); try{ localStorage.setItem(SKEY,JSON.stringify(save)); }catch(e){} purse(); if(ref&&!timer) timer=setTimeout(push,4000); }
 async function push(){ timer=0; if(!ref||busy) return; busy=true; const at=save.at; try{ await ref.set(clone(save)); }catch(e){} busy=false; if(save.at!=at&&!timer) timer=setTimeout(push,4000); }
@@ -654,11 +676,52 @@ async function cloud(){ seenAt=save.at; try{ const [db,user]=await Promise.all([
     ref=doc; if(!o||save.at>o.at) timer=setTimeout(push,1500); }catch(e){} }
 const purse=()=>{ $('#pearls').textContent=save.free?'Free':save.pearls; $('#cash').innerHTML='<span class="pearl" aria-hidden="true"></span>'; $('#cash').append(save.free?'Free':String(save.pearls)); };
 
+/* ---------- time of day ---------- */
+const MOODS={day:'Day',sunset:'Sunset',night:'Night',clock:'By the clock'}; let night=0, dusk=0;
+const moodNow=()=>{ const m=save?.mood||'day'; if(m!='clock') return m; const h=new Date().getHours(); return h>=7&&h<17?'day':h>=20||h<6?'night':'sunset'; };
+const lampsIn=[]; // glowing things: {p,r,c}
+function light(real){ const m=moodNow(), k=calm<1?60:1.1; night=damp(night,m=='night'?1:0,k,real); dusk=damp(dusk,m=='sunset'?1:0,k,real); if(night<.003) night=0; if(dusk<.003) dusk=0; G.uNight.value=night; G.uDusk.value=dusk; document.body.classList.toggle('night',night>.5);
+  lampsIn.length=0; if(night>0) for(const d of decors) for(const q of d.def.lights||[]) lampsIn.push({p:toWorld(d,q.p),r:q.r*unit(),c:q.c});
+  for(const f of all) if(night>0&&f.light) lampsIn.push({p:f.g.position,r:f.light.r,c:f.light.c});
+  if(lampsIn.length>8) lampsIn.sort((a,b)=>a.p.distanceToSquared(look.f)-b.p.distanceToSquared(look.f)); for(let i=0;i<8;i++){ const a=lampsIn[i]; if(a){ G.uLamp.value[i].set(a.p.x,a.p.y,a.p.z,a.r); G.uLampC.value[i].fromArray(a.c); } else G.uLamp.value[i].w=.001; }
+  dust.visible=night>.01; }
+// glowing plankton, only at night
+const dust=(()=>{ const n=150, g=new THREE.BufferGeometry(), a=new Float32Array(n*3), s=new Float32Array(n); for(let i=0;i<n;i++){ a[i*3]=Math.random()*2-1; a[i*3+1]=Math.random(); a[i*3+2]=Math.random(); s[i]=Math.random(); } g.setAttribute('position',new THREE.BufferAttribute(a,3)); g.setAttribute('s',new THREE.BufferAttribute(s,1));
+  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...G,uBox:{value:V(half*1.25,0,0)},uLo:{value:V(0,floor,Z0)},uHi:{value:V(0,top,Z1+4)},uSz:{value:1}},
+    vertexShader:`attribute float s; uniform float uTime,uSz; uniform vec3 uBox,uLo,uHi; varying float a; void main(){ float h=fract(position.y+uTime*.004*(.5+s)); vec3 p=vec3(position.x*uBox.x+sin(uTime*.2+s*40.)*.8,mix(uLo.y,uHi.y,h),mix(uLo.z,uHi.z,position.z)+cos(uTime*.17+s*60.)*.6); a=(.35+.65*pow(.5+.5*sin(uTime*(.5+s)+s*90.),2.))*smoothstep(0.,.06,h)*smoothstep(1.,.9,h); vec4 mv=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min(26.,uSz*(.10+.12*s)/-mv.z); }`,
+    fragmentShader:`uniform float uNight; varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vec3(.45,1.,.85)*(smoothstep(1.,0.,d)*.45+smoothstep(.42,.34,d)*.55)*a*uNight,1.); }`})); m.frustumCulled=false; m.renderOrder=5; m.visible=false; scene.add(m); return m; })();
+
+/* ---------- water sounds, made in the browser ---------- */
+const sound={ctx:null,out:null,timer:0,on:false};
+function noise(ctx,sec,brown){ const n=sec*ctx.sampleRate, b=ctx.createBuffer(2,n,ctx.sampleRate); for(let c=0;c<2;c++){ const d=b.getChannelData(c); let y=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; y=brown?(y+.02*w)/1.02:.92*y+.08*w; d[i]=brown?y*3.2:y*1.6; } const f=0|ctx.sampleRate*.6; for(let i=0;i<f;i++){ const k=i/f; d[i]=d[i]*Math.sqrt(k)+d[n-f+i]*Math.sqrt(1-k); } } return [b,sec-.6]; }
+function waterbed(ctx){ // a soft low rumble, a slow lapping layer, and a little room echo
+  const out=ctx.createGain(), wet=ctx.createConvolver(), tone=ctx.createBiquadFilter(), ir=ctx.createBuffer(2,ctx.sampleRate*1.6,ctx.sampleRate); for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length)**3*.25; } wet.buffer=ir; tone.type='lowpass'; tone.frequency.value=5200; wet.connect(tone); tone.connect(out);
+  const layer=(brown,type,freq,q,vol,rate,depth)=>{ const [b,loop]=noise(ctx,brown?9:7,brown), s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain(), l=ctx.createOscillator(), a=ctx.createGain(); s.buffer=b; s.loop=true; s.loopEnd=loop; f.type=type; f.frequency.value=freq; f.Q.value=q; g.gain.value=vol; l.frequency.value=rate; a.gain.value=vol*depth; l.connect(a); a.connect(g.gain); s.connect(f); f.connect(g); g.connect(out); s.start(); l.start(); return f; };
+  const low=layer(true,'lowpass',420,.3,.55,.06,.3); layer(false,'bandpass',620,.8,.30,.11,.7); layer(false,'bandpass',1500,1.1,.07,.173,.8); return {out,wet,low}; }
+function blip(ctx,bed,at,f=rnd(330,900),v=rnd(.03,.10),pan=rnd(-.8,.8),len=rnd(.05,.13)){ const o=ctx.createOscillator(), g=ctx.createGain(), p=ctx.createStereoPanner(); o.frequency.setValueAtTime(f,at); o.frequency.exponentialRampToValueAtTime(f*rnd(1.5,2.3),at+len); g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(v,at+.008); g.gain.exponentialRampToValueAtTime(.0001,at+len); p.pan.value=pan; o.connect(g); g.connect(p); p.connect(bed.out); p.connect(bed.wet); o.start(at); o.stop(at+len+.02); }
+function gurgle(ctx,bed,at,n){ let t=at; const base=rnd(320,700), pan=rnd(-.8,.8); for(let i=0;i<n;i++){ blip(ctx,bed,t,base*rnd(.75,1.5),rnd(.03,.09),pan+rnd(-.15,.15)); t+=rnd(.04,.17); } }
+const volume=()=>1.5*(save.vol/100)**1.6;
+function soundOn(){ try{ if(!sound.ctx){ const C2=window.AudioContext||window.webkitAudioContext; if(!C2) return false; const c=sound.ctx=new C2(); sound.bed=waterbed(c); sound.out=c.createGain(); sound.out.gain.value=0; sound.bed.out.connect(sound.out); sound.out.connect(c.destination); }
+    const c=sound.ctx; c.resume().catch(()=>{}); sound.on=true; sound.out.gain.cancelScheduledValues(c.currentTime); sound.out.gain.setTargetAtTime(volume(),c.currentTime,.6); clearInterval(sound.timer); let next=1; sound.timer=setInterval(()=>{ if(c.state!='running') return; sound.bed.low.frequency.setTargetAtTime(night>.5?300:420,c.currentTime,2); if((next-=.5)<=0){ next=rnd(1,night>.5?7:4.5); gurgle(c,sound.bed,c.currentTime+.03,0|rnd(1,7)); } },500); return true; }catch(e){ return false; } }
+function soundOff(){ sound.on=false; clearInterval(sound.timer); const c=sound.ctx; if(!c) return; sound.out.gain.setTargetAtTime(0,c.currentTime,.25); setTimeout(()=>{ if(!sound.on) c.suspend().catch(()=>{}); },1500); }
+function chirp(kind,at){ const c=sound.ctx; if(!sound.on||c?.state!='running') return; const t=c.currentTime+.01, p=at?clamp((screen(at).x/W-.5)*1.6,-.9,.9):0, b=sound.bed;
+  if(kind=='pearl') for(const [i,f] of [880,1320,1760].entries()) blip(c,b,t+i*.07,f,.09,p,.28);
+  if(kind=='hello') for(const [i,f] of [420,560].entries()) blip(c,b,t+i*.11,f,.12,p,.12);
+  if(kind=='call') gurgle(c,b,t,5); if(kind=='chest') gurgle(c,b,t,14); }
+for(const n of ['pointerup','keydown']) addEventListener(n,()=>{ if(save?.sound&&(!sound.on||sound.ctx?.state!='running')) soundOn(); });
+
+/* ---------- the mood panel ---------- */
+function moodUI(){ for(const b of document.querySelectorAll('[data-mood]')) b.setAttribute('aria-pressed',b.dataset.mood==save.mood); $('#snd').setAttribute('aria-pressed',save.sound); $('#snd').textContent=save.sound?'Sound on':'Sound off'; $('#vol').value=save.vol; $('#vol').disabled=!save.sound; }
+$('#moodbtn').onclick=()=>{ const p=$('#mood'); p.hidden=!p.hidden; $('#moodbtn').setAttribute('aria-expanded',!p.hidden); if(!p.hidden){ if(!$('#panel').hidden) showPanel(null); $('#tip').hidden=true; moodUI(); } };
+for(const b of document.querySelectorAll('[data-mood]')) b.onclick=()=>{ save.mood=b.dataset.mood; keep(); moodUI(); };
+$('#snd').onclick=()=>{ save.sound=!save.sound; if(save.sound){ if(!soundOn()){ save.sound=false; say('This browser could not start the sound.'); } } else soundOff(); keep(); moodUI(); };
+$('#vol').oninput=e=>{ save.vol=+e.target.value; if(sound.on) sound.out.gain.setTargetAtTime(volume(),sound.ctx.currentTime,.08); later(); };
+
 /* ---------- pearls: tap one for five, or let it float away and still get two ---------- */
 const pearlsUp=[]; let nextPearl=5;
-function pearls(dt,t){ if((nextPearl-=dt)<0&&pearlsUp.length<3){ nextPearl=rnd(11,17); const g=new THREE.Group(), b=new THREE.Mesh(bubG,bubM), q=part(bubG,'flat','#ffe3f1',{gloss:1}); b.scale.setScalar(.36); q.scale.setScalar(.19); g.add(q,b); scene.add(g); pearlsUp.push({g,x:rnd(-.8,.8),y:floor+.3,z:Z1*.5,s:rnd(0,9)}); }
+function pearls(dt,t){ if((nextPearl-=dt)<0&&pearlsUp.length<3){ nextPearl=rnd(11,17); const g=new THREE.Group(), b=new THREE.Mesh(bubG,bubM), q=part(bubG,'flat','#ffe3f1',{gloss:1,glow:'#ffdcf0'}); b.scale.setScalar(.36); q.scale.setScalar(.19); g.add(q,b); scene.add(g); pearlsUp.push({g,x:rnd(-.8,.8),y:floor+.3,z:Z1*.5,s:rnd(0,9)}); }
   for(const p of [...pearlsUp]){ p.y+=dt*.55*zoom**.7; const s=zoom**.55; p.g.position.set(p.x*(halfAt(p.z)-.5)+Math.sin(t*.8+p.s)*.25,p.y,p.z); p.g.scale.setScalar(s); if(p.y>top+.3) collect(p,2); } }
-function collect(p,n){ pearlsUp.splice(pearlsUp.indexOf(p),1); const q=screen(p.g.position); trash(p.g.children[0]); p.g.removeFromParent(); save.pearls+=n; keep(); if(n>2||!document.body.classList.contains('away')){ const e=document.createElement('b'); e.className='gain'; e.textContent='+'+n; e.style.left=q.x+'px'; e.style.top=Math.max(50,q.y)+'px'; document.body.append(e); setTimeout(()=>e.remove(),1400); } buttons(); }
+function collect(p,n){ pearlsUp.splice(pearlsUp.indexOf(p),1); const q=screen(p.g.position); trash(p.g.children[0]); p.g.removeFromParent(); save.pearls+=n; keep(); if(n>2) chirp('pearl',p.g.position); if(n>2||!document.body.classList.contains('away')){ const e=document.createElement('b'); e.className='gain'; e.textContent='+'+n; e.style.left=q.x+'px'; e.style.top=Math.max(50,q.y)+'px'; document.body.append(e); setTimeout(()=>e.remove(),1400); } buttons(); }
 function popPearl(x,y){ for(const p of pearlsUp){ const q=screen(p.g.position), r=Math.max(30,.42*zoom**.55*perUnit(p.g.position)); if(Math.hypot(q.x-x,q.y-y)<r){ collect(p,5); return true; } } return false; }
 
 /* ---------- arranging decorations ---------- */
@@ -683,7 +746,7 @@ $('#toast button').onclick=doUndo;
 function stow(rec){ const d=decors.find(d=>d.rec==rec); offer(clone(rec)); if(d){ if(chosen==d) select(null); removeDecor(d); } rec.on=false; keep(); refresh(); say(DECOR[rec.kind].name+' put away',true); }
 function place(rec){ if(decors.length>=MAXD) return say('The sand is full. Put something away first.'); [rec.fx,rec.fz]=spare(rec.kind); rec.on=true; const d=addDecor(rec); keep(); refresh(); select(d); say('Drag it where you like, then press Done.'); const p=toWorld(d,[0,1.4,2]); callFish(p); }
 $('#tl').onclick=()=>turn(-.26); $('#tr').onclick=()=>turn(.26); $('#store').onclick=()=>stow(chosen.rec); $('#done').onclick=()=>{ select(null); $('#toast').hidden=true; $('#shop').focus({preventScroll:true}); };
-function keys(e){ if(e.key=='Escape'){ if(chosen) select(null); else if(!$('#panel').hidden) shut(); return true; }
+function keys(e){ if(e.key=='Escape'){ if(!$('#mood').hidden) $('#moodbtn').click(); else if(chosen) select(null); else if(!$('#panel').hidden) shut(); return true; }
   if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!e.target.matches?.('input')){ e.preventDefault(); doUndo(); return true; }
   if(chosen){ const m={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key]; if(m){ e.preventDefault(); nudge(...m); return true; } } return false; }
 
@@ -693,8 +756,8 @@ function snap(kind,pal){ const id=kind+pal; if(snaps.has(id)) return snaps.get(i
   const w=300,h=250, sc=new THREE.Scene(), cam2=new THREE.PerspectiveCamera(26,w/h,.1,100), rt=new THREE.WebGLRenderTarget(w,h,{samples:4}), g=new THREE.Group(); sc.add(g);
   if(FISH[kind]){ const f=makeFish(kind,PAL[kind][pal]); f.F.uPh.value=.6; for(const e of f.eyes) e.lid.visible=kind=='catfish', e.lid.rotation.x=-.42; for(const p of f.pecs) p.q.rotation.set(p.z*.25,p.z*.7,0); g.add(f.g); g.rotation.y=-.62; } else { g.add(DECOR[kind].build({thumb:true,rec:{}})); g.rotation.y=kind=='log'?-.62:-.3; }
   g.updateMatrixWorld(true); const b=new THREE.Box3(), c=V(0,0), z=V(0,0); g.traverse(m=>{ if(m.geometry&&m.visible) b.expandByObject(m); }); b.getCenter(c); b.getSize(z);
-  const tn=Math.tan(13*Math.PI/180), D2=Math.max(z.y/2,z.x/2/(w/h))/tn*1.16+z.z/2; cam2.position.set(c.x,c.y+D2*.10,c.z+D2); cam2.lookAt(c); const px=G.uPx.value, ud=G.uD.value; G.uPx.value=2*tn/h*1.25; G.uD.value=99;
-  renderer.setClearColor(0,0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc,cam2); const buf=new Uint8Array(w*h*4); renderer.readRenderTargetPixels(rt,0,0,w,h,buf); renderer.setRenderTarget(null); G.uPx.value=px; G.uD.value=ud; rt.dispose(); trash(g);
+  const tn=Math.tan(13*Math.PI/180), D2=Math.max(z.y/2,z.x/2/(w/h))/tn*1.16+z.z/2; cam2.position.set(c.x,c.y+D2*.10,c.z+D2); cam2.lookAt(c); const px=G.uPx.value, ud=G.uD.value; const ng=G.uNight.value, dk=G.uDusk.value; G.uNight.value=G.uDusk.value=0; G.uPx.value=2*tn/h*1.25; G.uD.value=99;
+  renderer.setClearColor(0,0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc,cam2); const buf=new Uint8Array(w*h*4); renderer.readRenderTargetPixels(rt,0,0,w,h,buf); renderer.setRenderTarget(null); G.uPx.value=px; G.uD.value=ud; G.uNight.value=ng; G.uDusk.value=dk; rt.dispose(); trash(g);
   const cv2=document.createElement('canvas'); cv2.width=w; cv2.height=h; const x=cv2.getContext('2d'), im=x.createImageData(w,h); for(let y=0;y<h;y++) im.data.set(buf.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4); x.putImageData(im,0,0); snaps.set(id,cv2); return cv2; }
 function picture(kind,pal=0){ const c=document.createElement('canvas'), s=snap(kind,pal); c.width=s.width; c.height=s.height; c.getContext('2d').drawImage(s,0,0); c.setAttribute('aria-hidden','true'); return c; }
 
@@ -720,19 +783,19 @@ function refresh(){ if(!tab||$('#panel').hidden) return; const B=$('#body'), y=B
     const l=el('label','free'), i=el('input'); i.type='checkbox'; i.id='freebie'; i.checked=save.free; i.onchange=()=>{ save.free=i.checked; keep(); buttons(); }; l.append(i,'Make everything free'); B.append(l); }
   else { B.append(el('h2','','Fish'),el('p','',`${agents.length} of ${MAXF} fish and ${shoal.length} of ${MAXT} tetras in the tank. Tap a name to change it.`),...save.fish.map(r=>line(r,true)),el('h2','','Decorations'),el('p','',save.decor.length?`${decors.length} of ${MAXD} places on the sand used.`:'Nothing yet. Pick something from the shop and your fish will come to explore it.'),...save.decor.map(r=>line(r,false))); }
   buttons(); B.scrollTop=y; if(k) [...B.querySelectorAll('[data-k]')].find(b=>b.dataset.k==k)?.focus({preventScroll:true}); }
-function showPanel(t){ const p=$('#panel'), was=tab; tab=t; p.hidden=!t; document.body.classList.toggle('open',!!t); if(t) $('#tip').hidden=true; $('#bar').hidden=!!t&&W<=600||!!chosen; if(t){ if(chosen) select(null),tab=t,p.hidden=false,document.body.classList.add('open'),$('#bar').hidden=W<=600; refresh(); if(was!=t) $('#body').scrollTop=0; } }
+function showPanel(t){ const p=$('#panel'), was=tab; tab=t; p.hidden=!t; document.body.classList.toggle('open',!!t); if(t||chosen) $('#mood').hidden=true; if(t) $('#tip').hidden=true; $('#bar').hidden=!!t&&W<=600||!!chosen; if(t){ if(chosen) select(null),tab=t,p.hidden=false,document.body.classList.add('open'),$('#bar').hidden=W<=600; refresh(); if(was!=t) $('#body').scrollTop=0; } }
 const shut=()=>{ const t=tab; showPanel(null); wake(); $(t=='mine'?'#mine':'#shop').focus({preventScroll:true}); };
 $('#shop').onclick=()=>showPanel(tab=='shop'?null:'shop'); $('#mine').onclick=()=>showPanel(tab=='mine'?null:'mine'); $('#t-shop').onclick=()=>showPanel('shop'); $('#t-mine').onclick=()=>showPanel('mine'); $('#shut').onclick=shut; setTimeout(()=>$('#tip').hidden=true,16000);
 
 function frame(real){
   const dt=real*(calm<1?.45:1), t=G.uTime.value+=dt;
   for(const d of decors){ d.pop=Math.min(1,d.pop+real*2); const e=1+Math.sin(d.pop*Math.PI)*.12*(1-d.pop); d.g.scale.setScalar(unit()*Math.max(.01,ease(d.pop))*e); d.def.tick?.(d,dt,t); }
-  live(dt); all.forEach((f,i)=>pose(f,i,dt,t));
+  light(real); live(dt); all.forEach((f,i)=>pose(f,i,dt,t));
   const g=1-Math.exp(-(calm<1?60:7)*real); look.f.lerp(want.f,g); look.d+=(want.d-look.d)*g; look.x+=(want.x-look.x)*g; look.y+=(want.y-look.y)*g;
   const sway=calm<1?0:Math.sin(t*.07)*.03*Math.min(1,look.d/D); look.x+=sway; camera.position.copy(look.f).addScaledVector(facing(look,tmpV),look.d); look.x-=sway; camera.lookAt(look.f); camera.updateMatrixWorld();
-  bg.material.uniforms.uUp.value=(Math.tan(TILT+look.y)-Math.tan(TILT))/(2*TAN); G.uD.value=camera.position.z; G.uPx.value=2*TAN/H*clamp(H/800,.62,1.25)*Math.min(1.35,(6.6/(look.d*2*TAN))**.45);
+  bg.material.uniforms.uUp.value=(Math.tan(TILT+look.y)-Math.tan(TILT))/(2*TAN); dust.material.uniforms.uSz.value=H*Math.min(devicePixelRatio||1,2)/TAN; G.uD.value=camera.position.z; G.uPx.value=2*TAN/H*clamp(H/800,.62,1.25)*Math.min(1.35,(6.6/(look.d*2*TAN))**.45);
   for(const b of bubbles){ b.y+=b.v*dt; if(b.y>1) b.y=0; b.m.position.set(b.x*half*1.1+Math.sin(t+b.x*9)*.12,floor+b.y*(top-floor)*1.5,b.z*zoom); b.m.scale.setScalar(b.r*zoom**.4*(1+.4*b.y)); }
-  if((idle+=real)>8&&!chosen&&$('#panel').hidden&&!$('#bar').matches(':focus-within')) document.body.classList.add('away');
+  if((idle+=real)>8&&!chosen&&$('#panel').hidden&&$('#mood').hidden&&!$('#bar').matches(':focus-within')) document.body.classList.add('away');
   pearls(real,t); marker(t); reflect();
   renderer.render(scene,camera);
 }
@@ -740,7 +803,7 @@ build(); layout(); try{ localStorage.removeItem('fishtank-zoom'); }catch(e){} ad
 school.p.set(half*.35,floor*.3,.2); school.goal.set(-half*.4,.3,0); school.t=9;
 restore();
 let last=performance.now(); msg.remove(); renderer.setAnimationLoop(n=>{ const dt=Math.min(.05,Math.max(0,(n-last)/1000)); last=n; frame(dt); });
-window.__tank={orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
+window.__tank={waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
 </script>
 </body>
 </html>
