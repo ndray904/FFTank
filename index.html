@@ -132,7 +132,7 @@ void main(){
   vec4 mv=modelViewMatrix*vec4(p,1.);
   #ifdef PLANT
     vec4 wp=modelMatrix*vec4(p,1.); vec2 away=wp.xz-uPush.xz+vec2(.001); float near=length(vec3(away,(wp.y-uPush.y)*.55));
-    wp.xz+=normalize(away)*uPush.w*.55*smoothstep(1.3,0.,near)*min(1.,p.y); mv=viewMatrix*wp;
+    wp.xz+=normalize(away)*uPush.w*.80*smoothstep(1.5,0.,near)*min(1.,p.y); mv=viewMatrix*wp;
   #endif
   vN=normalize(normalMatrix*normal); vW=(modelMatrix*vec4(p,1.)).xyz;
   #ifdef OUTLINE
@@ -473,20 +473,20 @@ function kit(list,o={}){ // many shapes, one mesh per colour, with smooth outlin
   for(const [id,a] of by){ const [c,glow]=id.split('|'), m=a.length>1?mergeGeometries(a):a[0], hull=mergeVertices(m.clone(),1e-3); hull.computeVertexNormals(); m.computeVertexNormals(); g.add(part(toCreasedNormals(m,.65),'flat',c,{...o,hull,glow})); }
   return g; }
 const DECOR={
-castle:{name:'Castle',price:45,text:'Fish swim through the gate and peek out of the window.',box:[4.9,4.9,1.6],r:2.6,front:.6,cap:2,school:1,who:['goldfish','puffer','catfish','gramma'],rot:.12,lights:[{p:[-1.85,2.6,1.2],r:3.4,c:[1,.72,.35]},{p:[1.85,2.6,1.2],r:3.4,c:[1,.72,.35]}],
+castle:{name:'Castle',price:45,text:'Fish swim through the gate and peek out of the window.',box:[5.3,5.6,1.7],r:2.8,front:.6,cap:2,school:1,who:['goldfish','puffer','catfish','gramma'],rot:.12,lights:[{p:[-2.05,2.6,1.2],r:3.4,c:[1,.72,.35]},{p:[2.05,2.6,1.2],r:3.4,c:[1,.72,.35]}],
   rocks:[[-1.85,.9,0,.8],[1.85,.9,0,.8],[-1.85,2.7,0,.8],[1.85,2.7,0,.8],[-1.1,2.6,0,.45],[1.1,2.6,0,.45],[0,3.8,0,.35]],
-  build(){ const s=new THREE.Shape(); s.moveTo(-1.6,0); s.lineTo(-.8,0); s.lineTo(-.8,1.05); s.absarc(0,1.05,.8,Math.PI,0,true); s.lineTo(.8,0); s.lineTo(1.6,0); s.lineTo(1.6,3.7); s.lineTo(-1.6,3.7); s.closePath();
-    const h=new THREE.Path(); h.absarc(0,2.76,.66,0,Math.PI*2,true); s.holes.push(h);
+  build(){ const s=new THREE.Shape(); s.moveTo(-1.75,0); s.lineTo(-.98,0); s.lineTo(-.98,1.08); s.absarc(0,1.08,.98,Math.PI,0,true); s.lineTo(.98,0); s.lineTo(1.75,0); s.lineTo(1.75,4.25); s.lineTo(-1.75,4.25); s.closePath();
+    const h=new THREE.Path(); h.absarc(0,3.16,.86,0,Math.PI*2,true); s.holes.push(h);
     const L=[[T(new THREE.ExtrudeGeometry(s,{depth:.64,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3,curveSegments:22}),0,0,-.32),'#e7dcff']];
-    L.push([T(ring(.80,.10,Math.PI),0,1.05,.36),'#b7a2ec'],[T(cyl(.10,.10,1.05,14),-.8,.52,.36),'#b7a2ec'],[T(cyl(.10,.10,1.05,14),.8,.52,.36),'#b7a2ec'],[T(ring(.68,.10),0,2.76,.36),'#b7a2ec']);
-    for(const x of [-1.05,-.35,.35,1.05]) L.push([T(box(.42,.42,.74),x,3.86,0),'#e7dcff']);
-    for(const x of [-1.85,1.85]){ L.push([T(cyl(.62,.72,3.7),x,1.85,0),'#f3ecff'],[T(cyl(.76,.70,.30),x,3.72,0),'#b7a2ec'],[T(new THREE.ConeGeometry(.86,1.2,40),x,4.45,0),'#ff8177'],[T(orb(.13),x,5.08,0),'#ffd45c'],[T(cyl(.80,.86,.22),x,.10,0),'#b7a2ec']);
+    L.push([T(ring(1.06,.08,Math.PI),0,1.08,.36),'#b7a2ec'],[T(cyl(.08,.08,1.08,14),-1.06,.54,.36),'#b7a2ec'],[T(cyl(.08,.08,1.08,14),1.06,.54,.36),'#b7a2ec'],[T(ring(.94,.08),0,3.16,.36),'#b7a2ec']);
+    for(const x of [-1.05,-.35,.35,1.05]) L.push([T(box(.42,.42,.74),x,4.4,0),'#e7dcff']);
+    for(const x of [-2.05,2.05]){ L.push([T(cyl(.62,.72,4.2),x,2.1,0),'#f3ecff'],[T(cyl(.76,.70,.30),x,4.22,0),'#b7a2ec'],[T(new THREE.ConeGeometry(.86,1.2,40),x,4.95,0),'#ff8177'],[T(orb(.13),x,5.58,0),'#ffd45c'],[T(cyl(.80,.86,.22),x,.10,0),'#b7a2ec']);
       L.push([T(box(.26,.5,.12,.12),x,2.7,.62),'#6f5fb5','#ffd88a'],[T(box(.42,.17,.1),x-.18,1.2,.63,0,-.28),'#d8c8fa'],[T(box(.36,.17,.1),x+.2,1.72,.62,0,.3),'#d8c8fa']); }
-    for(const [x,y] of [[-1.05,1.75],[1.08,2.1],[-1.1,3.1],[1.1,.6]]) L.push([T(box(.36,.17,.08),x,y,.37),'#d8c8fa']);
+    for(const [x,y] of [[-1.28,2.0],[1.3,2.25],[-1.25,3.95],[1.32,.7]]) L.push([T(box(.36,.17,.08),x,y,.37),'#d8c8fa']);
     return kit(L); },
-  plan(f){ if(f.kind!='catfish'&&Math.random()<.5) return {oneWay:1,pts:[[rnd(-.6,.6),2.5,-2.1],[0,2.76,-1.0],[0,2.78,-.02],[0,2.76,.8],[rnd(-1,1),2.5,2.3]],stops:{2:{hold:rnd(3.5,6),hello:.3}}};
-    const y=f.kind=='catfish'?.52:.96; return {pts:[[0,y+.1,-2.1],[0,y,-.8],[0,y,.7],[rnd(-.8,.8),y+.15,2.3]]}; }},
-chest:{name:'Bubble chest',price:30,text:'Opens every so often. Fish ride the bubbles to the top.',box:[2.1,1.6,1.5],r:1.3,front:.7,cap:3,who:['goldfish','puffer','angelfish','catfish','betta','gramma','turtle'],rot:-.25,rocks:[[0,.6,0,.95]],
+  plan(f){ if(f.kind!='catfish'&&Math.random()<.5) return {oneWay:1,pts:[[rnd(-.4,.4),3.1,-2.5],[0,3.11,-1.3],[0,3.11,-.02],[0,3.11,1.2],[rnd(-1,1),2.8,2.7]],stops:{2:{hold:rnd(3.5,6),hello:.3}}};
+    const y=f.kind=='catfish'?.52:.96; return {pts:[[0,y+.05,-2.7],[0,y,-1.2],[0,y,1.2],[rnd(-.8,.8),y+.15,2.7]]}; }},
+chest:{moves:(d,k)=>{ d.lid.rotation.x=-1.15*k; },name:'Bubble chest',price:30,text:'Opens every so often. Fish ride the bubbles to the top.',box:[2.1,1.6,1.5],r:1.3,front:.7,cap:3,who:['goldfish','puffer','angelfish','catfish','betta','gramma','turtle'],rot:-.25,rocks:[[0,.6,0,.95]],
   build(d){ const g=kit([[T(box(1.8,.85,1.1,.1),0,.44,0),'#c07a45'],[T(box(1.9,.14,1.2),0,.84,0),'#ffd05a'],[T(box(.16,.9,1.2),-.62,.44,0),'#ffd05a'],[T(box(.16,.9,1.2),.62,.44,0),'#ffd05a'],[T(box(.34,.36,.14),0,.66,.6),'#fff0b8'],[T(orb(.30),-.4,.86,.05),'#ffe07a'],[T(orb(.34),.15,.84,-.05),'#ffe07a'],[T(orb(.17),.55,.95,.2),'#fff3f8'],[T(orb(.15),-.08,1.05,.25),'#fff3f8']]);
     const half=new THREE.CylinderGeometry(.58,.58,1.8,36,1,false,0,Math.PI), lid=new THREE.Group(); half.rotateZ(Math.PI/2); half.rotateX(-Math.PI/2);
     const b=half; b.computeBoundingBox(); const up=b.boundingBox.max.y>.3; if(!up) b.rotateX(Math.PI); if(Math.abs(b.boundingBox.max.y-b.boundingBox.min.y)>1) b.rotateX(Math.PI/2);
@@ -498,67 +498,67 @@ chest:{name:'Bubble chest',price:30,text:'Opens every so often. Fish ride the bu
   tick(d,dt,t){ d.cd-=dt; d.open-=dt; if(d.cd<0){ d.cd=rnd(18,28); d.open=7; chirp('chest',d.g.position); for(const f of agents) if(d.users.size<3&&(f.state=='wander'||f.state=='rest')&&Math.random()<.6) begin(f,'play',d); }
     d.a=damp(d.a,d.open>0?1:0,d.open>0?5:2.5,dt); d.lid.rotation.x=-1.15*d.a; const w=toWorld(d,[0,1,0]);
     for(const b of d.bub){ if(!b.on){ if(d.open>0&&Math.random()<dt*1.4){ b.on=true; b.y=w.y; b.x=rnd(-.5,.5); } else continue; } b.y+=b.v*dt*pace; const up=(b.y-w.y); b.m.position.set(w.x+(b.x+Math.sin(t*1.6+b.q)*.18*Math.min(1,up))*size*1.6,b.y,w.z+Math.cos(t*1.3+b.q)*.15); b.m.scale.setScalar(b.s*(1+up*.05)); b.m.visible=true; if(b.y>top+.4){ b.on=false; b.m.visible=false; } } },
-  plan(f,d){ const hi=Math.max(2.4,(top-floor)/unit()-f.low*.8-1.1), s=Math.random()<.5?1:-1, P=[[1.9*s,1.3,1.3]], n=7; for(let i=0;i<=n;i++){ const a=s*(i*1.15+.6), r=.62+.25*(i/n); P.push([Math.cos(a)*r*s,lerp(1.75+f.low*.2,hi,i/n),Math.sin(a*s)*r*.8]); } P.push([-2.2*s,hi-.4,.9]);
+  plan(f,d){ const hi=Math.max(3.4,(top-floor)/unit()-f.low*.8-1.1), s=Math.random()<.5?1:-1, P=[[2.0*s,1.6,2.0]], n=7; for(let i=0;i<=n;i++){ const a=s*(i*1.15+.6), r=.62+.25*(i/n); P.push([Math.cos(a)*r*s,lerp(Math.min(hi-.6,2.5+f.low*.62),hi,i/n),Math.sin(a*s)*r*.8]); } P.push([-2.2*s,hi-.4,.9]);
     return {oneWay:1,pts:P,speed:1.7,go:()=>{ d.open=Math.max(d.open,8); d.cd=Math.max(d.cd,14); },end:.6}; }},
-kelp:{name:'Ribbon kelp',price:15,text:'Tall leaves to weave through. They sway aside as fish pass.',box:[3.4,4.2,1],r:1.5,front:.7,cap:2,school:1,who:['goldfish','puffer','angelfish','betta','gramma','turtle'],rot:0,rocks:[],
+kelp:{name:'Ribbon kelp',price:15,text:'Tall leaves to weave through. They sway aside as fish pass.',box:[3.4,4.2,1],soft:1,r:1.5,front:.7,cap:2,school:1,who:['goldfish','puffer','angelfish','betta','gramma','turtle'],rot:0,rocks:[[-1.1,1.6,0,.7],[0,1.6,0,.7],[1.1,1.6,0,.7]],
   build(d){ const g=new THREE.Group(); d.push={value:new THREE.Vector4(0,-99,0,0)}; const N=6;
     for(let i=0;i<N;i++){ const h=[3.2,4.1,3.6,4.4,3.7,2.9][i], x=(i-(N-1)/2)*.62, w=.17, b=fin([[-w*.6,0],[w*.6,0]],[[-w,h*.25],[-w*1.5,h*.45],[-w*.7,h*.7],[-w*.9+.06,h*.88],[.08,h],[w*.9+.04,h*.86],[w*1.4,h*.66],[w*.8,h*.42],[w*1.1,h*.22]],.05);
       const m=part(b,'fin',i%2?'#35b58a':'#58cf86',{plant:true,col2:i%2?'#9be8b0':'#c8f29a',rays:2,f:{...still,uPh:{value:i*1.1},uPush:d.push}}); m.position.set(x,-.05,i%2?.22:-.22); g.add(m); }
     g.add(kit([[T(orb(.26).scale(1.3,.7,1),-1.5,.05,.35),'#a9b4e6'],[T(orb(.2).scale(1.3,.7,1),1.35,.04,.4),'#c9b4ea'],[T(orb(.16).scale(1.3,.7,1),.3,.03,.5),'#a9b4e6']])); return g; },
   tick(d,dt){ let b=null,q=2.2*size*1.6; const c=toWorld(d,[0,1.8,0]); for(const f of all){ const k=Math.hypot(f.p.x-c.x,f.p.z-c.z); if(k<q){ q=k; b=f; } } const u=d.push.value; if(b){ if(u.w<.05) u.set(b.p.x,b.p.y,b.p.z,u.w); u.x=damp(u.x,b.p.x,6,dt); u.y=damp(u.y,b.p.y,6,dt); u.z=damp(u.z,b.p.z,6,dt); } u.w=damp(u.w,b?1:0,2,dt); },
-  plan(f){ const y=Math.max(f.low+.15,rnd(1.3,2.4)), s=Math.random()<.5?1:-1, P=[[-2.5*s,y,.2]]; for(let i=0;i<5;i++) P.push([s*(-1.24+i*.62),y+.15*Math.sin(i*1.7),(i%2?-1:1)*.62]); P.push([2.6*s,y+.1,.3]);
+  plan(f){ const y=Math.max(f.low+.15,rnd(1.3,2.4)), s=Math.random()<.5?1:-1, P=[[-2.5*s,y,.2]]; for(let i=0;i<5;i++) P.push([s*(-1.24+i*.62),y+.15*Math.sin(i*1.7),(i%2?-1:1)*.92]); P.push([2.6*s,y+.1,.3]);
     return {oneWay:1,pts:P,speed:.85,stops:Math.random()<.35?{3:{hold:rnd(6,10),nap:true,face:s>0?-.5:-2.64}}:{}}; }},
-log:{name:'Hollow log',price:25,text:'A snug hiding place. Shy fish poke their noses out.',box:[3.3,2.1,2],r:1.8,front:.9,cap:1,who:['catfish','puffer','goldfish','catfish','gramma'],rot:-.62,rocks:[[-.95,.95,0,.95],[0,.95,0,.95],[.95,.95,0,.95]],
+log:{name:'Hollow log',price:25,text:'A snug hiding place. Shy fish poke their noses out.',box:[3.3,2.5,2.4],r:1.9,front:.9,cap:1,who:['catfish','puffer','goldfish','catfish','gramma'],rot:-.62,rocks:[[-.95,.95,0,.95],[0,.95,0,.95],[.95,.95,0,.95]],
   build(){ const tube2=(r1,r2)=>{ const p=[]; for(let i=0;i<=12;i++){ const x=-1.5+3*i/12; p.push(new THREE.Vector2(r1+(r2||0)*Math.sin(i*2.1),x)); } return new THREE.LatheGeometry(p,44).rotateZ(-Math.PI/2); };
-    const inn=tube2(.84), g=new THREE.Group(), rim=x=>T(ring(.93,.13).rotateY(Math.PI/2),x,1,0), core=x=>T(ring(.86,.05).rotateY(Math.PI/2),x,1,0);
-    const out=T(tube2(1.0,.025),0,1,0); g.add(kit([[out,'#b98258'],[rim(1.5),'#dfb184'],[rim(-1.5),'#dfb184'],[T(cyl(.20,.26,.6,20),-.55,2.05,.15,.2,0,.35),'#b98258'],[T(cyl(.15,.17,.08,20),-.66,2.36,.21,.2,0,.35),'#dfb184']]));
-    const m=part(T(inn,0,1,0),'flat','#7a5140',{line:false}); m.material.side=THREE.DoubleSide; g.add(m); g.children[0].children.forEach(c=>{ if(c.material.uniforms.uCol.value.getHexString()=='b98258') c.material.side=THREE.DoubleSide; });
-    const leaf=(x,z,c)=>{ for(const k of [-1,0,1]){ const q=part(fin([[-.05,0],[.05,0]],[[-.12+k*.12,.28],[k*.26,.55-.08*Math.abs(k)],[.12+k*.12,.28]],.05),'fin',c,{plant:true,col2:'#c8f29a',rays:2}); q.position.set(x+k*.05,1.92,z); g.add(q); } }; leaf(.35,.2,'#58cf86'); leaf(.95,-.05,'#35b58a'); return g; },
-  plan(f){ const y=f.kind=='catfish'?.78:1.0; return {pts:[[-2.7,y+.05,0],[-1.2,y,0],[1.05,y,0],[2.8,y+.1,.1]],stops:{2:{hold:rnd(5,9),nap:f.kind=='catfish'&&Math.random()<.5,hello:.25}},facing:1}; }},
-arch:{name:'Rainbow arch',price:25,text:'A coral rainbow. Fish loop through it again and again.',box:[4.3,2.4,.8],r:2.1,front:.4,cap:2,school:1,who:['goldfish','goldfish','puffer','catfish','gramma'],rot:.2,rocks:[[-1.75,.5,0,.4],[1.75,.5,0,.4],[-1.3,1.5,0,.35],[1.3,1.5,0,.35]],
-  build(){ const L=[]; ['#ff8177','#ffd05a','#6fd9c4','#8f9df0'].forEach((c,i)=>L.push([T(ring(2.12-i*.235,.135,Math.PI),0,.12,0),c])); for(const x of [-1.76,1.76]) L.push([T(orb(.42).scale(1.5,.62,1.1),x,.08,0),'#f1c9dc'],[T(orb(.2),x*1.27,.12,.32),'#f1c9dc']); return kit(L); },
-  plan(f){ const y=f.kind=='catfish'?.55:.92; return {pts:[[0,y,-2],[0,y,0],[-.3,y+.15,1.4],[-2.0,y+.4,1.5],[-3.0,y+.5,0],[-1.8,y+.3,-1.6],[-.3,y,-1.1],[0,y,0],[.6,y+.2,2]],speed:1.15}; }},
+    const inn=tube2(1.06), g=new THREE.Group(), rim=x=>T(ring(1.13,.11).rotateY(Math.PI/2),x,1.18,0), core=x=>T(ring(.86,.05).rotateY(Math.PI/2),x,1,0);
+    const out=T(tube2(1.2,.025),0,1.18,0); g.add(kit([[out,'#b98258'],[rim(1.5),'#dfb184'],[rim(-1.5),'#dfb184'],[T(cyl(.20,.26,.6,20),-.55,2.43,.15,.2,0,.35),'#b98258'],[T(cyl(.15,.17,.08,20),-.66,2.74,.21,.2,0,.35),'#dfb184']]));
+    const m=part(T(inn,0,1.18,0),'flat','#7a5140',{line:false}); m.material.side=THREE.DoubleSide; g.add(m); g.children[0].children.forEach(c=>{ if(c.material.uniforms.uCol.value.getHexString()=='b98258') c.material.side=THREE.DoubleSide; });
+    const leaf=(x,z,c)=>{ for(const k of [-1,0,1]){ const q=part(fin([[-.05,0],[.05,0]],[[-.12+k*.12,.28],[k*.26,.55-.08*Math.abs(k)],[.12+k*.12,.28]],.05),'fin',c,{plant:true,col2:'#c8f29a',rays:2}); q.position.set(x+k*.05,2.32,z); g.add(q); } }; leaf(.35,.2,'#58cf86'); leaf(.95,-.05,'#35b58a'); return g; },
+  plan(f){ const y=f.kind=='catfish'?.92:1.14; return {pts:[[-3.0,y+.05,0],[-1.5,y,0],[1.05,y,0],[3.0,y+.05,0]],stops:{2:{hold:rnd(5,9),nap:f.kind=='catfish'&&Math.random()<.5,hello:.25}},facing:1}; }},
+arch:{name:'Rainbow arch',price:25,text:'A coral rainbow. Fish loop through it again and again.',box:[4.7,2.6,.9],r:2.3,front:.4,cap:2,school:1,who:['goldfish','goldfish','puffer','catfish','gramma'],rot:.2,rocks:[[-1.75,.5,0,.4],[1.75,.5,0,.4],[-1.3,1.5,0,.35],[1.3,1.5,0,.35]],
+  build(){ const L=[]; ['#ff8177','#ffd05a','#6fd9c4','#8f9df0'].forEach((c,i)=>L.push([T(ring(2.32-i*.235,.135,Math.PI),0,.12,0),c])); for(const x of [-1.97,1.97]) L.push([T(orb(.42).scale(1.5,.62,1.1),x,.08,0),'#f1c9dc'],[T(orb(.2),x*1.27,.12,.32),'#f1c9dc']); return kit(L); },
+  plan(f){ const y=f.kind=='catfish'?.55:.92; return {pts:[[0,y,-2],[0,y,0],[-.3,y+.15,1.8],[-2.2,y+.4,1.9],[-3.3,y+.5,0],[-2.0,y+.3,-2.0],[-.1,y,-1.5],[0,y,0],[.5,y+.2,2.3]],speed:1.15}; }},
 mirror:{name:'Looking glass',price:35,text:'Every fish thinks it has made a new friend.',box:[2.5,2.9,.9],r:1.3,front:.5,cap:1,who:['goldfish','puffer','angelfish','catfish','betta','gramma','turtle'],rot:.3,rocks:[[0,1.5,0,1.0]],
   build(d){ const g=kit([[T(ring(1.08,.15),0,1.6,0),'#ff9db0'],[T(cyl(1.08,1.08,.10,48).rotateX(Math.PI/2),0,1.6,-.06),'#e58ba4'],[T(cyl(.12,.18,.5,20),0,.35,0),'#ff9db0'],[T(orb(.55).scale(1.3,.4,1),0,.08,0),'#ff9db0'],[T(orb(.2),0,2.82,0),'#ffd05a'],[T(orb(.12),-.34,2.74,0),'#fff3f8'],[T(orb(.12),.34,2.74,0),'#fff3f8']]);
     d.on={value:0}; const m=new THREE.Mesh(new THREE.CircleGeometry(1,56),new THREE.ShaderMaterial({uniforms:{...G,uTex:{value:glass.rt.texture},uOn:d.on},vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
       fragmentShader:`varying vec2 v; uniform sampler2D uTex; uniform float uOn,uTime,uNight; void main(){ vec3 c=mix(vec3(1.),vec3(.26,.42,.76),uNight)*mix(vec3(.62,.90,.92),vec3(.88,.99,.98),smoothstep(.1,.9,v.y)); vec4 t=texture2D(uTex,vec2(1.-v.x,v.y)); c=mix(c,t.rgb,t.a*uOn); float s=v.x+v.y*.6+.05*sin(uTime*.4); c+=.16*(1.-.5*uNight)*(smoothstep(.02,0.,abs(s-.55)-.05)+smoothstep(.02,0.,abs(s-.74)-.015)); gl_FragColor=vec4(c,1.); }`})); m.position.set(0,1.6,.03); g.add(m); return g; },
   tick(d,dt){ d.on.value=damp(d.on.value,glass.fish&&glass.at==d?1:0,5,dt); },
-  plan(f,d){ const s=Math.random()<.5?1:-1, y=Math.max(1.5,f.low); return {oneWay:1,pts:[[2.7*s,y+.2,1.9],[1.75*s,y,1.25],[2.6*s,y+.4,2.0]],stops:{1:{hold:rnd(6,9),at:[0,1.6,0],hello:.8,start(){ if(!glass.fish){ glass.fish=f; glass.at=d; f.g.traverse(o=>o.layers.enable(1)); } },stop(){ if(glass.fish==f) glass.fish=null; }}}}; }},
+  plan(f,d){ const s=Math.random()<.5?1:-1, y=Math.max(1.5,f.low); return {oneWay:1,pts:[[2.9*s,y+.2,2.2],[1.9*s,y,1.55],[2.9*s,y+.4,2.3]],stops:{1:{hold:rnd(6,9),at:[0,1.6,0],hello:.8,start(){ if(!glass.fish){ glass.fish=f; glass.at=d; f.g.traverse(o=>o.layers.enable(1)); } },stop(){ if(glass.fish==f) glass.fish=null; }}}}; }},
 hammock:{name:'Leaf hammock',price:30,text:'The best nap in the tank. Fish take turns.',box:[3.7,2.2,1.5],r:1.9,front:.8,cap:1,who:['puffer','catfish','goldfish','catfish','gramma','turtle'],rot:.08,rocks:[[-1.7,.9,0,.3],[1.7,.9,0,.3],[0,.8,0,.6]],
   build(d){ const L=[]; for(const s of [-1,1]){ L.push([tube([V(1.95*s,-.05),V(1.85*s,.8),V(1.62*s,1.6),V(1.72*s,2.1)],.12),'#d59a62'],[T(orb(.17),1.72*s,2.12,0),'#ffd05a'],[T(ring(.13,.05).rotateY(Math.PI/2),1.62*s,1.62,0),'#fff0c8'],[T(orb(.34).scale(1.2,.55,1),1.95*s,.04,0),'#a9b4e6']); }
     const g=kit(L), N=20, a=[],b=[]; for(let i=0;i<=N;i++){ const x=-1.6+3.2*i/N, w=.72*Math.sqrt(Math.max(0,1-(x/1.6)**2))**.9+.03; a.push([x,-w]); b.push([x,w]); }
     const q=fin(a,b,.07), p=q.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i),z=p.getZ(i); p.setXYZ(i,x,1.6-.78*Math.cos(x*Math.PI/3.3)+.42*y*y-z,y); } q.computeVertexNormals();
     const leaf=part(q,'fin','#4fc48a',{col2:'#b6efa0',rays:9}); leaf.traverse(m=>{ if(m.material&&!('OUTLINE' in m.material.defines)) m.material.side=THREE.DoubleSide; }); d.leaf=leaf; g.add(leaf); return g; },
   tick(d,dt,t){ let on=0; for(const f of d.users) if(f.nap&&f.rail) on=1; d.sag=damp(d.sag||0,on,2.5,dt); d.leaf.scale.y=1-.07*d.sag; d.leaf.rotation.x=Math.sin(t*1.1)*.05*(1+d.sag); },
-  plan(f){ const y=.86+(f.d.sit||f.d.H)*size/unit(), s=Math.random()<.5?1:-1; return {oneWay:1,pts:[[-1.7*s,y+1.7,1.0],[-.5*s,y+.8,.2],[0,y,0],[.6*s,y+.9,.25],[1.9*s,y+1.6,1.1]],stops:{2:{hold:rnd(11,18),nap:true,face:s>0?-.38:-2.76}},speed:.85}; }},
-ship:{name:'Sunken ship',price:60,text:'A friendly old wreck, split in two. Fish swim through the gap.',box:[6.6,3.8,2.4],r:3.4,front:1.2,cap:2,school:1,who:['goldfish','puffer','catfish','betta','gramma','turtle','goldfish'],rot:-.22,lights:[{p:[-2.2,2.1,1.5],r:4.2,c:[1,.70,.32]}],
+  plan(f,d){ const s=Math.random()<.5?1:-1, y=perch(f,d,0,0,s>0?-.12:-3.02,2.4); return {oneWay:1,pts:[[-1.7*s,y+1.9,1.0],[-.4*s,y+1.0,.1],[0,y,0],[.5*s,y+1.1,.1],[1.9*s,y+1.8,1.1]],stops:{2:{hold:rnd(11,18),nap:true,face:s>0?-.12:-3.02}},speed:.85}; }},
+ship:{name:'Sunken ship',price:60,text:'A friendly old wreck, split in two. Fish swim through the gap.',box:[7.4,3.9,2.4],r:3.8,front:1.2,cap:2,school:1,who:['goldfish','puffer','catfish','betta','gramma','turtle','goldfish'],rot:-.22,lights:[{p:[-2.6,2.1,1.5],r:4.2,c:[1,.70,.32]}],
   rocks:[[1.75,.8,0,1],[2.7,1.0,0,.7],[-1.75,.8,0,1],[-2.5,.9,0,.95],[-2.2,2.1,0,.8],[1.75,2.6,0,.25]],
   build(){ const W=x=>1.08*(x>0?Math.sqrt(Math.max(.0004,1-(x/3.3)**3)):1-.16*(x/-2.9)**3), bot=x=>-.12+(x>0?1.05*(x/3.3)**4:0), topY=x=>1.32+.05*x*x+(x>0?.018*x**3:0), M=22, N=16;
     const side=(a,b,k=1,lo=0,hi=1)=>{ const p=[],uv=[],ix=[]; for(let i=0;i<=N;i++){ const x=lerp(a,b,i/N); for(let j=0;j<=M;j++){ const an=lerp(lo,hi,j/M)*Math.PI; p.push(x,topY(x)-(topY(x)-bot(x))*Math.sin(an)**.7*k,W(x)*Math.cos(an)*k); uv.push(0,0); } } for(let i=0;i<N;i++) for(let j=0;j<M;j++){ const q=i*(M+1)+j; ix.push(q,q+1,q+M+2,q,q+M+2,q+M+1); } return fixOut(geom(p,uv,ix)); };
     const flat=(a,b)=>{ const p=[],ix=[]; for(let i=0;i<=N;i++){ const x=lerp(a,b,i/N); p.push(x,topY(x)-.05,W(x),x,topY(x)-.05,-W(x)); } for(let i=0;i<N;i++){ const q=i*2; ix.push(q,q+2,q+1,q+1,q+2,q+3); } return geom(p,new Array(p.length/3*2).fill(0),ix); };
     const cap2=(x,s)=>{ const p=[x,.7,0],ix=[]; for(let j=0;j<=M;j++){ const an=j/M*Math.PI; p.push(x,topY(x)-(topY(x)-bot(x))*Math.sin(an)**.7,W(x)*Math.cos(an)); } for(let j=1;j<=M;j++) s>0?ix.push(0,j,j+1):ix.push(0,j+1,j); ix.push(...(s>0?[0,M+1,1]:[0,1,M+1])); return geom(p,new Array(p.length/3*2).fill(0),ix); };
     const line=(a,b,k,r,z)=>tube(Array.from({length:12},(_,i)=>{ const x=lerp(a,b,i/11), an=k*Math.PI; return V(x,topY(x)-(topY(x)-bot(x))*Math.sin(an)**.7,z*W(x)*Math.cos(an)*1.01); }),r);
-    const L=[], put=(half,list)=>{ for(const [q,c,gl] of list) L.push([half>0?T(q,-.05,-.12,0,0,0,.09):T(q,.05,-.06,0,.05,0,-.05),c,gl]); };
+    const L=[], put=(half,list)=>{ for(const [q,c,gl] of list) L.push([half>0?T(q,.35,-.12,0,0,0,.09):T(q,-.42,-.06,0,.05,0,-.05),c,gl]); };
     const rail=(a,b)=>[1,-1].flatMap(z=>[[line(a,b,0,.085,z),'#ffcf6b'],[line(a,b,.13,.045,z),'#8a5434'],[line(a,b,.24,.045,z),'#8a5434']]);
     put(1,[[side(.95,3.27),'#b9774a'],[flat(.95,3.2),'#e0ae78'],[cap2(.95,-1),'#6b4130'],...rail(.95,3.2),[T(cyl(.11,.14,2.5,18),1.75,2.45,0,0,0,-.05),'#c98d58'],[T(cyl(.36,.28,.34,24),1.79,3.15,0),'#e0ae78'],[T(cyl(.05,.05,1.7,12).rotateX(Math.PI/2),1.76,2.75,.02),'#c98d58'],[T(ring(.30,.10),2.15,.95,.86,0,.28),'#ff8177'],[T(cyl(.05,.08,1.0,14),3.5,1.95,0,0,0,-1.0),'#ffcf6b']]);
     put(-1,[[side(-2.9,-.95),'#b9774a'],[flat(-2.9,-.95),'#e0ae78'],[cap2(-.95,1),'#6b4130'],[cap2(-2.9,-1),'#a5673f'],...rail(-2.9,-.95),[T(box(1.35,.95,1.5,.12),-2.2,2.12,0),'#d59a62'],[T(box(1.6,.18,1.78,.08),-2.2,2.66,0),'#ff8177'],[T(cyl(.24,.24,.12,28).rotateX(Math.PI/2),-2.5,2.15,.76),'#5f7fc4','#ffd88a'],[T(cyl(.24,.24,.12,28).rotateX(Math.PI/2),-1.88,2.15,.76),'#5f7fc4','#ffd88a'],[T(ring(.25,.06),-2.5,2.15,.80),'#ffcf6b'],[T(ring(.25,.06),-1.88,2.15,.80),'#ffcf6b'],[T(cyl(.16,.16,.1,24).rotateX(Math.PI/2),-1.5,.85,1.0),'#5f7fc4','#ffd88a'],[T(cyl(.16,.16,.1,24).rotateX(Math.PI/2),-2.2,.85,.98),'#5f7fc4','#ffd88a']]);
-    for(const [x,z,r,c] of [[1.2,1.05,.30,'#f1a0c0'],[-1.1,1.1,.26,'#a9b4e6'],[-2.9,.95,.34,'#a9b4e6'],[2.9,.7,.28,'#c9b4ea']]) L.push([T(orb(r).scale(1.3,.7,1),x,.05,z),c]);
-    const g=kit(L), sail=part(fin([[0,1.05],[0,.5],[0,0]],[[.95,.95],[.7,.62],[1.0,.42],[.62,.16],[.8,-.08]],.03),'fin','#fff3dc',{col2:'#ffd9cf',rays:3}); sail.position.set(1.84,1.95,.10); sail.rotation.y=-.35; g.add(sail); g.userData.sail=sail; return g; },
+    for(const [x,z,r,c] of [[1.75,1.1,.28,'#f1a0c0'],[-1.75,1.15,.26,'#a9b4e6'],[-3.3,.95,.34,'#a9b4e6'],[3.3,.75,.28,'#c9b4ea']]) L.push([T(orb(r).scale(1.3,.7,1),x,.05,z),c]);
+    const g=kit(L), sail=part(fin([[0,1.05],[0,.5],[0,0]],[[.95,.95],[.7,.62],[1.0,.42],[.62,.16],[.8,-.08]],.03),'fin','#fff3dc',{col2:'#ffd9cf',rays:3}); sail.position.set(2.24,1.95,.10); sail.rotation.y=-.35; sail.userData.soft=1; g.add(sail); g.userData.sail=sail; return g; },
   tick(d,dt,t){ const s=d.g.children[0].userData.sail; if(s) s.rotation.y=-.35+Math.sin(t*.9)*.14; },
-  plan(f){ const y=f.kind=='catfish'?.5:Math.max(.95,f.low*.62+.1), s=Math.random()<.5?1:-1; return Math.random()<.5?{pts:[[0,y+.1,-2.7],[0,y,-.6],[0,y,.9],[.6*s,y+.3,2.7]],stops:{2:{hold:rnd(2.5,5),hello:.3}}}:{pts:[[0,y+.2,2.6],[0,y,.6],[0,y,-1.5],[2.6*s,y+1.2,-2.2],[3.9*s,y+1.2,0],[2.4*s,y+.6,2.4]],speed:1.1,oneWay:1}; }},
+  plan(f){ const y=f.kind=='catfish'?.5:Math.max(.95,f.low*.62+.1), s=Math.random()<.5?1:-1; return Math.random()<.5?{pts:[[0,y+.1,-2.7],[0,y,-.6],[0,y,.9],[.6*s,y+.3,2.7]],stops:{2:{hold:rnd(2.5,5),hello:.3}}}:{pts:[[0,y+.2,2.6],[0,y,.6],[0,y,-1.5],[1.6*s,y+.6,-2.9],[3.4*s,y+.8,-3.0]],speed:1.1,oneWay:1}; }},
 lamp:{name:'Mushroom lamps',price:25,text:'Glow softly at night. Sleepy fish like to doze beside them.',box:[2.9,3,1.9],r:1.5,front:.7,cap:2,who:['goldfish','puffer','angelfish','catfish','betta','gramma','turtle','jelly'],rot:0,lights:[{p:[.05,1.5,.5],r:6.2,c:[1,.62,.34]}],rocks:[[0,.9,0,.8],[.85,.5,.2,.5]],
   build(){ const L=[], m=(x,z,h,r,c,gl)=>{ const q=new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,Math.PI*.56).scale(r,r*.78,r); L.push([T(cyl(.13*r+.05,.20*r+.06,h,24),x,h/2,z),'#fff0dc','#ffe9c9'],[T(q,x,h-.04,z),c,gl],[T(new THREE.CircleGeometry(r*.985,40).rotateX(Math.PI/2),x,h-.17*r,z),'#ffd9b0','#fff2cf'],[T(ring(r*.97,.055).rotateX(Math.PI/2),x,h-.17*r,z),'#fff0dc','#ffe9c9']);
       for(const [a,b,s] of [[.4,.5,.16],[1.5,.85,.13],[2.6,.6,.15],[4.1,.8,.14],[5.3,.55,.12]]) L.push([T(orb(s*r).scale(1,.45,1),x+Math.sin(b)*Math.cos(a)*r,h-.04+Math.cos(b)*r*.78,z+Math.sin(b)*Math.sin(a)*r,Math.sin(a)*b,0,-Math.cos(a)*b),'#fff6e8','#ffffff']); };
     m(0,-.1,1.85,.95,'#ff8a72','#ffab7a'); m(.95,.35,1.0,.58,'#ffb35c','#ffc877'); m(-.85,.40,.78,.46,'#f58fb5','#ffa9c6'); L.push([T(orb(.3).scale(1.4,.55,1),.35,.04,.75),'#a9b4e6'],[T(orb(.2).scale(1.4,.55,1),-.4,.03,.85),'#c9b4ea']); return kit(L); },
-  plan(f,d){ const other=[...d.users].find(o=>o!=f), s=f.lampSide=other?-(other.lampSide||1):Math.random()<.5?1:-1, y=Math.max(f.low*.62+.12,f.kind=='catfish'?.4:1.2); return {oneWay:1,pts:[[3.0*s,y+.4,1.6],[1.9*s,y,1.05],[2.8*s,y+.6,1.9]],stops:{1:{hold:rnd(7,12)*(1+night),nap:night>.5&&f.kind!='catfish',at:night>.5?undefined:[0,1.5,0],face:night>.5?(s>0?-2.5:-.65):undefined,hello:.2}}}; }},
-pebbles:{name:'Pebble path',price:10,text:'Smooth stones for the sand. Bottom dwellers love to follow it.',box:[4.6,.5,1.8],r:1.2,front:.5,cap:2,who:['catfish','turtle','catfish','goldfish'],rot:0,rocks:[],
+  plan(f,d){ const other=[...d.users].find(o=>o!=f), s=f.lampSide=other?-(other.lampSide||1):Math.random()<.5?1:-1, y=Math.max(f.low*.62+.12,f.kind=='catfish'?.4:1.2); return {oneWay:1,pts:[[3.2*s,y+.4,2.0],[2.25*s,y,1.45],[3.2*s,y+.6,2.3]],stops:{1:{hold:rnd(7,12)*(1+night),nap:night>.5&&f.kind!='catfish',at:night>.5?undefined:[0,1.5,0],face:night>.5?(s>0?-2.5:-.65):undefined,hello:.2}}}; }},
+pebbles:{flat:1,name:'Pebble path',price:10,text:'Smooth stones for the sand. Bottom dwellers love to follow it.',box:[4.6,.5,1.8],r:1.2,front:.5,cap:2,who:['catfish','turtle','catfish','goldfish'],rot:0,rocks:[],
   build(){ const c=['#b9c3ee','#f3c4d4','#d8c8f4','#fbe3b4','#bfe3dc'], L=[]; for(let i=0;i<9;i++){ const x=-2.1+i*.525, z=.42*Math.sin(i*.85); L.push([T(orb(.30+.05*((i*7)%3)).scale(1.05,.30,.85),x,.05,z,0,i),c[i%5]]); } for(let i=0;i<8;i++) L.push([T(orb(.09+.03*(i%3)).scale(1,.5,1),-1.9+i*.55,.03,.42*Math.sin(i*.85)+(i%2?.55:-.5)),c[(i+2)%5]]); return kit(L); },
   plan(f){ const y=f.low*.62+.16, s=Math.random()<.5?1:-1; return {oneWay:1,pts:Array.from({length:7},(_,i)=>{ const x=(-3+i)*s; return [x,y,.42*Math.sin((x+2.1)/.525*.85)]; }),speed:.8,stops:Math.random()<.5?{3:{hold:rnd(3,5),hello:.3}}:{}}; }},
 coral:{name:'Starlight coral',price:30,text:'Bright by day. Its tips light up after dark.',box:[3,2.7,1.7],r:1.5,front:.7,cap:2,school:1,who:['angelfish','gramma','betta','goldfish','jelly','turtle','puffer'],rot:.1,lights:[{p:[0,1.5,.3],r:4.6,c:[.28,.85,.95]}],rocks:[[0,.8,0,.75]],
   build(){ const L=[]; let sd=7; const R=()=>(sd=(sd*16807)%2147483647)/2147483647; const grow=(p,dx,dz,up,len,r,n,c,gl)=>{ const q=V(p.x+dx*len*.5,p.y+up*len*.6,p.z+dz*len*.5), e=V(p.x+dx*len,p.y+up*len,p.z+dz*len); L.push([tube([p,q,e],r,10),c]); if(n) for(let i=0,k=2+(n>1);i<k;i++){ const a=(i-(k-1)/2)*1.0+(R()-.5)*.4; grow(e,dx*.6+Math.sin(a)*.62,dz*.6+(R()-.5)*.7,up*.92,len*.74,r*.76,n-1,c,gl); } else L.push([T(orb(r*1.9),e.x,e.y,e.z),gl[0],gl[1]]); };
     grow(V(0,-.05,0),.04,0,1,.92,.17,2,'#ff8fa8',['#ffd9e2','#9dfcff']); grow(V(-.85,-.05,.25),-.12,.1,1,.58,.12,1,'#8f9df0',['#d9defc','#8ff0ff']); grow(V(.9,-.05,.3),.14,.1,1,.62,.12,1,'#ffb35c',['#ffe9c4','#a8ffe0']); for(const [x,z,r,c] of [[0,.1,.5,'#c9b4ea'],[-.85,.3,.32,'#a9b4e6'],[.9,.32,.34,'#f1c9dc']]) L.push([T(orb(r).scale(1.35,.45,1),x,.02,z),c]); return kit(L); },
-  plan(f){ const y=Math.max(1.3,f.low*.62+.15), s=Math.random()<.5?1:-1; return {oneWay:1,pts:[[2.7*s,y,1],[1.5*s,y+.1,1.35],[-.2*s,y+.25,1.75],[-1.9*s,y+.1,.9],[-1.7*s,y+.3,-1.2],[.8*s,y+.4,-1.6],[2.6*s,y+.3,-.4]],stops:{2:{hold:rnd(3,6),at:[0,1.2,0],hello:.2}}}; }},
-clam:{name:'Giant clam',price:40,text:'Opens with a big pearl inside. Tap it to collect 10.',box:[2.4,1.7,1.9],r:1.3,front:.7,cap:1,who:['goldfish','puffer','gramma','turtle','betta'],rot:.15,rocks:[[0,.6,0,.85]],
+  plan(f){ const y=Math.max(1.3,f.low*.62+.15), s=Math.random()<.5?1:-1; return {oneWay:1,pts:[[3.0*s,y,1.4],[1.7*s,y+.1,1.75],[-.2*s,y+.25,2.15],[-2.5*s,y+.1,1.1],[-2.3*s,y+.3,-1.5],[.8*s,y+.4,-2.1],[3.0*s,y+.3,-.7]],stops:{2:{hold:rnd(3,6),at:[0,1.2,0],hello:.2}}}; }},
+clam:{moves:(d,k)=>{ d.up.rotation.x=-.78*(k||.10); },name:'Giant clam',price:40,text:'Opens with a big pearl inside. Tap it to collect 10.',box:[2.4,1.7,1.9],r:1.3,front:.7,cap:1,who:['goldfish','puffer','gramma','turtle','betta'],rot:.15,rocks:[[0,.6,0,.85]],
   build(d){ const half=s=>{ const A=44,B=16,p=[],uv=[],ix=[], at=(k,i,j)=>k*(A+1)*(B+1)+i*(B+1)+j; for(const k of [0,1]) for(let i=0;i<=A;i++) for(let j=0;j<=B;j++){ const a=lerp(-1.42,1.42,i/A), q=j/B, rip=Math.cos(a*7.5), R=q*(1.42+.10*rip*q), dome=Math.sin(Math.min(1,q*1.02)*Math.PI*.92)**.8*.52*Math.cos(a*.75); p.push(Math.sin(a)*R*.88,s*(dome+.05*rip*q*Math.sin(q*3)-(k?.10:0)*Math.sin(Math.PI*Math.min(1,q*.98+.02))),Math.cos(a)*R-.62); uv.push(i/A,q); }
         for(let i=0;i<A;i++) for(let j=0;j<B;j++){ const f1=[at(0,i,j),at(0,i+1,j),at(0,i+1,j+1),at(0,i,j),at(0,i+1,j+1),at(0,i,j+1)], f2=[at(1,i,j),at(1,i+1,j+1),at(1,i+1,j),at(1,i,j),at(1,i,j+1),at(1,i+1,j+1)]; ix.push(...(s<0?f1:f1.slice().reverse()),...(s<0?f2:f2.slice().reverse())); } return geom(p,uv,ix); };
     const g=new THREE.Group(), low=part(half(-1),'clam','#9b86dc',{col2:'#e4dafb'}), up=new THREE.Group(), lid=part(half(1),'clam','#9b86dc',{col2:'#e4dafb'}), lip=part(ball,'flat','#ff9fc0'), pearl=part(ball,'flat','#fff0f7',{gloss:1,glow:'#ffe6f6'});
@@ -566,7 +566,7 @@ clam:{name:'Giant clam',price:40,text:'Opens with a big pearl inside. Tap it to 
     d.up=up; d.pearl=pearl; d.a=d.thumb?1:0; d.cd=rnd(6,12); d.open=0; d.full=true; if(d.thumb) up.rotation.x=-.75; return g; },
   tick(d,dt){ d.cd-=dt; d.open-=dt; if(d.cd<0&&d.open<0){ d.open=14; d.cd=rnd(40,60); d.full=true; chirp('clam',d.g.position); } d.a=damp(d.a,d.open>0?1:.10,3,dt); d.up.rotation.x=-.78*d.a; d.pearl.visible=d.full&&d.a>.16; d.pearl.scale.setScalar(.30*(1+.03*Math.sin(G.uTime.value*3))); },
   tap(d){ if(!(d.full&&d.a>.5)) return false; d.full=false; d.open=Math.min(d.open,1.6); const p=toWorld(d,[0,1,.3]); earn(10,p); return true; },
-  plan(f){ const s=Math.random()<.5?1:-1, y=Math.max(1.05,f.low*.62+.1); return {oneWay:1,pts:[[2.7*s,y+.3,1.9],[1.35*s,y,1.75],[2.6*s,y+.5,2.3]],stops:{1:{hold:rnd(4,7),at:[0,.7,.2],hello:.4}}}; }}
+  plan(f){ const s=Math.random()<.5?1:-1, y=Math.max(1.05,f.low*.62+.1); return {oneWay:1,pts:[[3.0*s,y+.3,2.6],[1.75*s,y,2.1],[3.0*s,y+.5,2.8]],stops:{1:{hold:rnd(4,7),at:[0,.7,.2],hello:.4}}}; }}
 };
 const decors=[], eye={p:camera.position,r:1.1}; let obstacles=[];
 const unit=()=>size/.62;
@@ -579,18 +579,57 @@ function free(d){ for(const f of [...d.users]) begin(f,'wander'); if(school.path
 function removeDecor(d){ free(d); decors.splice(decors.indexOf(d),1); d.def.gone?.(d); trash(d.g); trash(d.sh); seat(); }
 function seat(){ const [a,b]=zr(), k=unit(); obstacles=[];
   for(const d of decors){ const r=d.rec, z=lerp(a,b,r.fz); d.g.position.set(r.fx*Math.max(.2,halfAt(z)-.7),floor,z); d.g.rotation.y=r.rot; d.sh.position.set(d.g.position.x,floor+.01,z); d.sh.rotation.y=r.rot; d.sh.scale.set(d.def.box[0]*.58*k,1,Math.max(.8,d.def.box[2]*.8)*k); d.sh.material.opacity=.24;
-    for(const o of d.def.rocks) obstacles.push({p:toWorld(d,o),r:o[3]*k}); } }
+    if(d.def.soft) for(const o of d.def.rocks) obstacles.push({p:toWorld(d,o),r:o[3]*k}); } }
 function spare(kind){ const R=DECOR[kind].r; let best=[0,.5],bd=-1e9; const [a,b]=zr(); for(let i=0;i<260;i++){ const fx=rnd(-.85,.85), fz=rnd(.08,.92), z=lerp(a,b,fz), x=fx*(halfAt(z)-.7); let q=1.2; for(const d of decors) q=Math.min(q,Math.hypot(d.g.position.x-x,(d.g.position.z-z)*.9)-(d.def.r+R)*unit()); q-=Math.abs(x-clamp(want.f.x,-half*.8,half*.8))*.05+Math.abs(fz-(R>2?.3:.62))*.9; if(q>bd){ bd=q; best=[fx,fz]; } } return best; }
+
+/* ---------- solid shapes: a distance map of each decoration, and points covering each fish ---------- */
+const CELL=.1, solids={}, hulls={};
+function edt(f,nx,ny,nz){ // exact distance transform, one axis at a time
+  const N=Math.max(nx,ny,nz), v=new Int32Array(N), z=new Float64Array(N+1), g=new Float64Array(N), run=(o,st,n)=>{ let k=0; v[0]=0; z[0]=-1e20; z[1]=1e20; for(let q=0;q<n;q++) g[q]=f[o+q*st]; for(let q=1;q<n;q++){ let s; do{ const p=v[k]; s=((g[q]+q*q)-(g[p]+p*p))/(2*q-2*p); }while(s<=z[k]&&--k>=0); k++; v[k]=q; z[k]=s; z[k+1]=1e20; } k=0; for(let q=0;q<n;q++){ while(z[k+1]<q) k++; const p=v[k]; f[o+q*st]=(q-p)*(q-p)+g[p]; } };
+  for(let y=0;y<ny;y++) for(let k=0;k<nz;k++) run((k*ny+y)*nx,1,nx); for(let x=0;x<nx;x++) for(let k=0;k<nz;k++) run(k*ny*nx+x,nx,ny); for(let x=0;x<nx;x++) for(let y=0;y<ny;y++) run(y*nx+x,nx*ny,nz); }
+function solid(kind){ if(solids[kind]) return solids[kind]; const def=DECOR[kind], pts=[], a=V(0,0), b=V(0,0), c=V(0,0);
+  for(const open of def.moves?[0,1]:[0]){ const d={thumb:true,rec:{}}, g=def.build(d); def.moves?.(d,open); g.updateMatrixWorld(true);
+    g.traverse(m=>{ const D2=m.material?.defines||{}; if(!m.geometry||!m.visible||D2.OUTLINE||D2.PLANT||m.userData.soft) return; const p=m.geometry.attributes.position, ix=m.geometry.index, n=ix?ix.count:p.count, at=(o,i)=>o.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m.matrixWorld);
+      for(let i=0;i<n;i+=3){ at(a,i); at(b,i+1); at(c,i+2); const s=Math.max(1,Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/(CELL*.7))); for(let u=0;u<=s;u++) for(let w=0;w<=s-u;w++){ const k=u/s,l=w/s,h=1-k-l; pts.push(a.x*h+b.x*k+c.x*l,a.y*h+b.y*k+c.y*l,a.z*h+b.z*k+c.z*l); } } }); trash(g); }
+  if(!pts.length) return solids[kind]={none:true}; const lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let i=0;i<pts.length;i++){ const q=i%3; if(pts[i]<lo[q]) lo[q]=pts[i]; if(pts[i]>hi[q]) hi[q]=pts[i]; }
+  const P=.9, o=lo.map(v=>v-P), n=hi.map((v,i)=>Math.ceil((v+P-o[i])/CELL)+1), [nx,ny,nz]=n, T2=nx*ny*nz, hit=new Uint8Array(T2), id=(x,y,z)=>(z*ny+y)*nx+x;
+  for(let i=0;i<pts.length;i+=3) hit[id(Math.round((pts[i]-o[0])/CELL),Math.round((pts[i+1]-o[1])/CELL),Math.round((pts[i+2]-o[2])/CELL))]=1;
+  const st=[0]; hit[0]=2; while(st.length){ const i=st.pop(), x=i%nx, y=(0|i/nx)%ny, z=0|i/(nx*ny); for(const [j,ok] of [[i-1,x>0],[i+1,x<nx-1],[i-nx,y>0],[i+nx,y<ny-1],[i-nx*ny,z>0],[i+nx*ny,z<nz-1]]) if(ok&&!hit[j]){ hit[j]=2; st.push(j); } } // 2 = open water, the rest is solid
+  const out=new Float64Array(T2), inn=new Float64Array(T2); for(let i=0;i<T2;i++){ out[i]=hit[i]==2?1e12:0; inn[i]=hit[i]==2?0:1e12; } edt(out,nx,ny,nz); edt(inn,nx,ny,nz); const d=new Float32Array(T2); for(let i=0;i<T2;i++) d[i]=(Math.sqrt(out[i])-Math.sqrt(inn[i]))*CELL+(hit[i]==2?-.05:.05);
+  const c0=o.map((v,i)=>v+(n[i]-1)*CELL/2); return solids[kind]={o,n,d,R:Math.hypot(...n)*CELL/2,c:c0}; }
+function dist(s,x,y,z){ const [nx,ny,nz]=s.n; let a=(x-s.o[0])/CELL, b=(y-s.o[1])/CELL, c=(z-s.o[2])/CELL; if(a<0||b<0||c<0||a>=nx-1||b>=ny-1||c>=nz-1) return 9; const i=0|a,j=0|b,k=0|c; a-=i; b-=j; c-=k; const q=(k*ny+j)*nx+i, D=s.d, X=nx, Y=nx*ny;
+  return ((D[q]*(1-a)+D[q+1]*a)*(1-b)+(D[q+X]*(1-a)+D[q+X+1]*a)*b)*(1-c)+((D[q+Y]*(1-a)+D[q+Y+1]*a)*(1-b)+(D[q+X+Y]*(1-a)+D[q+X+Y+1]*a)*b)*c; }
+function hull(f,want2=46,key=''){ const id=f.kind+key; if(hulls[id]) return hulls[id]; const q=f.g.quaternion.clone(), p=f.g.position.clone(), s=f.g.scale.clone(), pool=[], v=V(0,0); f.g.position.set(0,0,0); f.g.quaternion.identity(); f.g.scale.set(1,1,1); f.pecs.forEach(e=>e.q.rotation.set(e.z*.25,e.z*.66,0)); f.flaps?.forEach(e=>e.q.rotation.x=0); f.bell?.scale.set(1,1,1); f.g.updateMatrixWorld(true);
+  f.g.traverse(m=>{ if(!m.geometry||m.material.defines?.OUTLINE) return; for(let o=m;o&&o!=f.g;o=o.parent) if(f.eyes.some(e=>e.e==o)) return; const a=m.geometry.attributes.position, st=Math.max(1,0|a.count/400); for(let i=0;i<a.count;i+=st){ v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld); pool.push([v.x,v.y,v.z]); } });
+  f.g.position.copy(p); f.g.quaternion.copy(q); f.g.scale.copy(s); const out=[pool[0]], far=pool.map(()=>1e9); while(out.length<want2){ const l=out.at(-1); let b=0; pool.forEach((e,i)=>{ far[i]=Math.min(far[i],Math.hypot(e[0]-l[0],e[1]-l[1],e[2]-l[2])); if(far[i]>far[b]) b=i; }); out.push(pool[b]); }
+  const R=Math.max(...out.map(e=>Math.hypot(...e))); return hulls[id]={pts:out,R}; }
+// how deep a fish at p is inside decoration d; writes the way out into `way`
+const way=V(0,0), PAD=.05;
+function depth(f,d,p,yaw,nose,h=hull(f),pad=PAD){ const s=solids[d.rec.kind]; if(!s||s.none) return 0; const G2=d.g.position, k=unit(), c=Math.cos(d.rec.rot), n=Math.sin(d.rec.rot), lx=(p.x-G2.x)/k, ly=(p.y-G2.y)/k, lz=(p.z-G2.z)/k, X=lx*c-lz*n, Z=lx*n+lz*c; way.set(0,0,0);
+  if(Math.hypot(X-s.c[0],ly-s.c[1],Z-s.c[2])>s.R+h.R*size) return 0; const a=yaw-d.rec.rot, ca=Math.cos(a), sa=Math.sin(a), cn=Math.cos(nose), sn=Math.sin(nose); let deep=0, tot=0;
+  for(const e of h.pts){ const x0=(e[0]*cn-e[1]*sn)*size, y=(e[0]*sn+e[1]*cn)*size+ly, x=x0*ca+e[2]*size*sa+X, z=-x0*sa+e[2]*size*ca+Z, q=pad-dist(s,x,y,z); if(q>0){ const g=.08, gx=dist(s,x+g,y,z)-dist(s,x-g,y,z), gy=dist(s,x,y+g,z)-dist(s,x,y-g,z), gz=dist(s,x,y,z+g)-dist(s,x,y,z-g), L=Math.hypot(gx,gy,gz)||1; way.x+=gx/L*q; way.y+=gy/L*q; way.z+=gz/L*q; tot+=q; if(q>deep) deep=q; } }
+  if(tot){ const L=way.length(); if(L>1e-4) way.multiplyScalar(deep/L); const wx=way.x*c+way.z*n, wz=-way.x*n+way.z*c; way.x=wx; way.z=wz; } return deep; }
+
+// Keep fish out of anything solid: nudge them along the shortest way out.
+const dot3={pts:[[0,0,0]],R:0};
+function bump(f,most,p=f.p,pad=PAD){ let left=most; for(let i=0;i<3&&left>0;i++){ let any=false; for(const d of decors){ const q=depth(f,d,p,f.yaw,f.pitch,hull(f),pad); if(q>.004){ const L=way.length(); if(L<1e-4) continue; p.addScaledVector(way,Math.min(1,left/L)); left-=L; any=true; } } if(!any) break; } }
+function clear(f,p){ for(let i=0;i<8;i++){ let any=false; for(const d of decors) if(!d.def.flat&&depth(f,d,p,f.yaw,0,hull(f),.30)>.01){ p.addScaledVector(way,1.15); any=true; } if(!any) break; inside(f,p); } return p; }
+function open(p,room){ for(let i=0;i<8;i++){ let any=false; for(const d of decors) if(depth(all[0],d,p,0,0,dot3,room)>.01){ p.addScaledVector(way,1.1); any=true; } if(!any) break; } return p; }
+function perch(f,d,x,z,yaw,from){ solid(d.rec.kind); const p=V(0,0); for(let y=from;y>.3;y-=.04){ p.copy(toWorld(d,[x,y,z])); if(depth(f,d,p,yaw+d.rec.rot,0,hull(f),.02)>.012) return y+.05; } return from; } // lower a fish until it rests on something
+const lookP=V(0,0);
+function wary(f){ // steer round decorations before touching them
+  const ease2=f.state=='play'&&f.kind!='tetra'?clamp((f.t-8)/18,.25,1):1, room=f.r*size*.8+.35; lookP.set(Math.cos(f.yaw),0,-Math.sin(f.yaw)).multiplyScalar(f.r*size*.7+.3).add(f.p);
+  for(const d of decors) if(!d.def.flat) for(const p of [lookP,f.p]){ const q=depth(f,d,p,0,0,dot3,room); if(q>.01){ way.divideScalar(way.length()||1); const k=q/room*2.6*ease2; av.addScaledVector(way,k); tmpV.set(-way.z,0,way.x); av.addScaledVector(tmpV,k*.7*(tmpV.dot(dir)<0?-1:1)); } } }
 
 /* ---------- following a path through a decoration ---------- */
 function plan(f,d){
   const q=d.def.plan(f,d), W=q.pts.map(p=>toWorld(d,p)), n=W.length; let stops=q.stops||{};
   const back=!q.oneWay&&(W[0].z>W[n-1].z+.4?Math.random()<(q.facing?1:.75):!q.facing&&Math.random()<.2);
   if(back){ W.reverse(); stops=Object.fromEntries(Object.entries(stops).map(([i,s])=>[n-1-i,s])); }
-  W.forEach((p,i)=>{ if(i==0||i==n-1) inside(f,p); }); // ends must be reachable
+  W.forEach((p,i)=>{ if(i==0||i==n-1){ inside(f,p); if(f.g&&f.kind!='tetra') clear(f,p); } }); // ends must be reachable
   return {...q,W,stops}; }
 function detour(f,d,to){ const c=d.g.position, ax=to.x-f.p.x, az=to.z-f.p.z, L=Math.hypot(ax,az)||1, u=clamp(((c.x-f.p.x)*ax+(c.z-f.p.z)*az)/(L*L),0,1), qx=f.p.x+ax*u-c.x, qz=f.p.z+az*u-c.z, R=(d.def.r+.2)*unit();
-  if(Math.hypot(qx,qz)>R||L<.8) return null; let s=Math.sign(f.p.x-c.x)||1; const lim2=halfAt(c.z)-f.r*size; if(Math.abs(c.x+s*(R+f.r*size*.7))>lim2) s=-s; return inside(f,V(c.x+s*(R+f.r*size*.7),lerp(f.p.y,to.y,.6),c.z)); }
+  if(Math.hypot(qx,qz)>R||L<.8) return null; let s=Math.sign(f.p.x-c.x)||1; const lim2=halfAt(c.z)-f.r*size; if(Math.abs(c.x+s*(R+f.r*size*.7))>lim2) s=-s; return clear(f,inside(f,V(c.x+s*(R+f.r*size*.7),lerp(f.p.y,to.y,.6),c.z))); }
 function ride(f,dt){
   const r=f.rail, n=r.W.length-1; let tan2=r.curve.getTangent(Math.min(1,r.t/n)), face=Math.hypot(tan2.x,tan2.z)>.25?Math.atan2(-tan2.z,tan2.x):f.yaw, nose=clamp(tan2.y*.6,-.5,.5);
   f.look.copy(tan2).add(V(0,0,.4)); f.want=f.speed*pace*(r.speed||1);
@@ -602,7 +641,7 @@ function ride(f,dt){
   if(!r.stop) for(const o of f.at.users){ if(o==f) break; if(o.rail&&o.p.distanceTo(f.p)<(o.r+f.r)*size*.8){ f.spd=damp(f.spd,0,9,dt); break; } } // whoever arrived first goes first
   const i=Math.min(n-1,0|r.t), seg=Math.max(.15,r.W[i].distanceTo(r.W[i+1])), was=r.t; if(!r.stop) r.t+=f.spd*dt/seg;
   for(const k in r.stops) if(was<+k&&r.t>=+k){ r.t=+k+1e-4; r.stop=r.stops[k]; r.hold=r.full=r.stop.hold; r.said=false; r.stop.start?.(); }
-  r.curve.getPoint(Math.min(1,r.t/n),f.p); f.dist=9; if(r.t>=n) choose(f);
+  r.off??=V(0,0); r.off.multiplyScalar(Math.exp(-1.2*dt)); r.curve.getPoint(Math.min(1,r.t/n),tmpV); f.p.copy(tmpV).add(r.off); bump(f,.5); r.off.copy(f.p).sub(r.curve.getPoint(Math.min(1,r.t/n),tmpV)); f.dist=9; if(r.t>=n) choose(f);
 }
 function reflect(){ const f=glass.fish; if(!f||!glass.at) return; const m=toWorld(glass.at,[0,1.6,0]), c=glass.cam, px=G.uPx.value, k=del.subVectors(m,f.p).normalize(); c.position.copy(f.p).addScaledVector(k,f.r*size*4.4); c.lookAt(f.p); c.updateMatrixWorld();
   G.uPx.value=2*Math.tan(17*Math.PI/180)/320; renderer.setClearColor(0,0); renderer.setRenderTarget(glass.rt); renderer.clear(); renderer.render(scene,c); renderer.setRenderTarget(null); G.uPx.value=px; }
@@ -618,7 +657,8 @@ function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.
   if(s=='nibble'){ f.t=rnd(11,15); inside(f,f.goal.set(f.p.x+rnd(-2,2),floor,f.p.z+rnd(-1,2))); f.face=right?-.5:-2.65; f.nose=f.kind=='catfish'?-.14:-.5; }
   if(s=='play'){ const d=deco||decors.filter(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap).map(d=>[Math.random()**(3+d.g.position.distanceTo(f.p)),d]).sort((a,b)=>b[0]-a[0])[0]?.[1]; if(!d) return begin(f,'wander');
     f.t=28+d.g.position.distanceTo(f.p)/(f.speed*pace)*1.4; f.at=d; d.users.add(f); f.next=plan(f,d); f.want=f.speed*1.15; const via=detour(f,d,f.next.W[0]); f.legs=via?[via,f.next.W[0]]:[f.next.W[0]]; f.goal.copy(f.legs.shift()); }
-  if(s=='come'){ f.t=6+Math.min(12,f.p.distanceTo(call.p)*.8); f.want=f.speed*2; const i=agents.indexOf(f); inside(f,f.goal.copy(call.p).add(V(Math.cos(i*1.6+.6)*1.45*size,Math.sin(i*1.6+.6)*1.1*size,i*.12))); f.face=right?-1.0:-2.15; }
+  if(s=='wander'||s=='greet'||s=='nibble') clear(f,f.goal);
+  if(s=='come'){ f.t=6+Math.min(12,f.p.distanceTo(call.p)*.8); f.want=f.speed*2; const i=agents.indexOf(f); inside(f,f.goal.copy(call.p).add(V(Math.cos(i*1.6+.6)*1.45*size,Math.sin(i*1.6+.6)*1.1*size,i*.12))); f.face=right?-1.0:-2.15; clear(f,f.goal); }
 }
 function choose(f){ if(f.state=='wander'&&--f.hops>0) return begin(f,'wander'); f.hops=1+(0|Math.random()*3);
   let k=Object.entries(f.like).filter(([n])=>(n!=f.state||n=='wander')&&(n!='play'||decors.some(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap))), m=([n,w])=>w*(n=='rest'?(f.kind=='catfish'?1-.8*night:1+4*night):n=='greet'?1-.5*night:1), s=Math.random()*k.reduce((a,b)=>a+m(b),0); for(const e of k) if((s-=m(e))<=0) return begin(f,e[0]); begin(f,'wander'); }
@@ -634,7 +674,8 @@ function steer(f,dt){
   for(const o of all){ if(o==f) continue; del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), R=(f.r+o.r)*size*(o.kind==f.kind&&f.kind=='tetra'?lerp(.55,1,school.tight):1), far=R*(f.kind==o.kind?1.05:1.5);
     if(q<far) av.addScaledVector(del,(1-q/far)*(o.kind=='tetra'&&f.kind!='tetra'?.6:2)/q);
     if(q<R*.92) f.p.addScaledVector(del,(R*.92-q)*2.2*dt/q); }
-  if(!(f.kind=='tetra'&&school.path)) for(const o of [...obstacles,eye]){ del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), far=o.r+f.r*size*.75+.45; if(q<far){ const k=(1-q/far)*3.4*(f.state=='play'?clamp((f.t-8)/18,0,1):1); del.divideScalar(q); av.addScaledVector(del,k); tmpV.set(-del.z,0,del.x); av.addScaledVector(tmpV,k*.7*(tmpV.dot(dir)<0?-1:1)); if(k>0&&q<o.r+f.r*size*.5) f.p.addScaledVector(del,(o.r+f.r*size*.5-q)*2.5*dt); } }
+  if(!(f.kind=='tetra'&&school.path)) for(const o of [...obstacles,eye]){ del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), far=o.r+f.r*size*.75+.45; if(q<far){ const k=(1-q/far)*3.4*(f.state=='play'?clamp((f.t-8)/18,0,1):1); del.divideScalar(q); av.addScaledVector(del,k); tmpV.set(-del.z,0,del.x); av.addScaledVector(tmpV,k*.7*(tmpV.dot(dir)<0?-1:1)); } }
+  if(!(f.kind=='tetra'&&school.path)) wary(f);
   const settled=dist<.35, pull=Math.min(1,dist/.5);
   dir.multiplyScalar(pull).add(av);
   let d=0; const moving=dir.length();
@@ -648,14 +689,14 @@ function steer(f,dt){
   const climb=clamp((moving>.05?dir.y/Math.max(moving,.3):0),-.7,.7)*.62; f.pitch=damp(f.pitch,settled?f.nose:climb,2.4,dt);
   const go=f.spd*Math.cos(climb);
   f.p.x+=Math.cos(f.yaw)*go*dt; f.p.z-=Math.sin(f.yaw)*go*dt; f.p.y+=(f.spd*Math.sin(climb)+clamp(f.goal.y-f.p.y,-1,1)*.16*Math.min(1,dist*2))*dt;
-  f.p.addScaledVector(av,.22*dt); inside(f,f.p); f.dist=dist;
+  f.p.addScaledVector(av,.22*dt); inside(f,f.p); bump(f,4*dt); f.dist=dist;
 }
 function live(dt){
   if(call&&(call.t-=dt)<0) call=null;
   for(const f of agents){
     f.t-=dt; if(f.wait!==undefined&&(f.wait-=dt)<0){ delete f.wait; if(call&&!f.nap) begin(f,'come'); }
     if(f.rail){ ride(f,dt); f.sleep=damp(f.sleep,f.nap?1:0,1.1,dt); continue; }
-    if(f.next&&f.dist<.42){ if(f.legs.length) f.goal.copy(f.legs.shift()); else { const W=f.next.W; W[0]=f.p.clone(); f.rail={...f.next,W,t:0,curve:new THREE.CatmullRomCurve3(W,false,'catmullrom',.5)}; f.next=null; f.rail.go?.(); f.dist=9; continue; } }
+    if(f.next&&(f.dist<.42||f.dist<1.1&&(f.t<20||f.legs.length))){ if(f.legs.length) f.goal.copy(f.legs.shift()); else { const W=f.next.W; W[0]=f.p.clone(); f.rail={...f.next,W,t:0,curve:new THREE.CatmullRomCurve3(W,false,'catmullrom',.5)}; f.next=null; f.rail.go?.(); f.dist=9; continue; } }
     if(f.state=='visit'){ if(!all.includes(f.pal)){ begin(f,'wander'); continue; } del.subVectors(f.p,f.pal.p).setY((f.p.y-f.pal.p.y)*.4); if(del.lengthSq()<.01) del.set(1,0,0); inside(f,f.goal.copy(f.pal.p).addScaledVector(del.normalize(),(f.r+f.pal.r)*size*1.3)); f.look.subVectors(f.pal.p,f.p); }
     else if(f.face!==null&&f.dist<.5) f.look.set(0,.1,1); else f.look.subVectors(f.goal,f.p).setLength(1).add(V(0,0,.5));
     if(!f.done&&f.dist<.5&&(f.state=='greet'||f.state=='visit')){ f.done=true; if(Math.random()<.55) hello(f); }
@@ -669,7 +710,8 @@ function live(dt){
   if(s.path&&(d<.45||s.t<0)){ if(s.path.length&&s.t>0) s.goal.copy(s.path.shift()); else { s.path=null; s.t=0; } }
   else if(!s.path&&(s.t<0||d<.5&&!call)){ const spot=pick(decors.filter(d=>d.def.school));
     if(spot&&Math.random()<.4){ const f=shoal[0], keep=f.p.clone(), q=plan({...f,d:f.d,low:1.05,kind:'tetra'},spot); f.p.copy(s.p); const via=detour(f,spot,q.W[0]); f.p.copy(keep); s.path=[...(via?[via]:[]),...q.W]; s.goal.copy(s.path.shift()); s.t=70; s.pause=0; } else { if(Math.random()<.25) s.pause=rnd(2,4); if(Math.random()<.18) hello(shoal[0]); s.t=rnd(8,13);
-    let x=rnd(-room,room); if(Math.abs(x-s.p.x)<room*.6) x=-Math.sign(s.p.x||1)*rnd(.2,1)*room; s.goal.set(x,lerp(floor+1.2*size,top-1.1*size,rnd(.15,.9)),clamp(s.p.z+rnd(-5,5),Z0+1.5,Z1-1)); } }
+    let x=rnd(-room,room); if(Math.abs(x-s.p.x)<room*.6) x=-Math.sign(s.p.x||1)*rnd(.2,1)*room; s.goal.set(x,lerp(floor+1.2*size,top-1.1*size,rnd(.15,.9)),clamp(s.p.z+rnd(-5,5),Z0+1.5,Z1-1)); open(s.goal,1.5); } }
+  if(!s.path) open(s.p,1.2);
   del.normalize().multiplyScalar((s.pause>0?.08:.72*pace)*Math.min(1,d)); s.v.lerp(del,1-Math.exp(-1.1*dt)); s.p.addScaledVector(s.v,dt);
   s.av=damp(s.av,.05,.9,dt); s.a+=s.av*dt;
   const sp=s.v.length(), ca=Math.cos(s.a), sa=Math.sin(s.a);
@@ -869,9 +911,11 @@ function showPanel(t){ const p=$('#panel'), was=tab; tab=t; p.hidden=!t; documen
 const shut=()=>{ const t=tab; showPanel(null); wake(); $(t=='mine'?'#mine':'#shop').focus({preventScroll:true}); };
 $('#shop').onclick=()=>showPanel(tab=='shop'?null:'shop'); $('#mine').onclick=()=>showPanel(tab=='mine'?null:'mine'); $('#t-shop').onclick=()=>showPanel('shop'); $('#t-mine').onclick=()=>showPanel('mine'); $('#shut').onclick=shut; setTimeout(()=>$('#tip').hidden=true,16000);
 
+let beat=0;
 function frame(real){
   const dt=real*(calm<1?.45:1), t=G.uTime.value+=dt;
   for(const d of decors){ d.pop=Math.min(1,d.pop+real*2); const e=1+Math.sin(d.pop*Math.PI)*.12*(1-d.pop); d.g.scale.setScalar(unit()*Math.max(.01,ease(d.pop))*e); d.def.tick?.(d,dt,t); }
+  if((beat=(beat+1)%6)==0){ const d=decors.find(d=>!solids[d.rec.kind]); if(d) solid(d.rec.kind); }
   light(real); live(dt); all.forEach((f,i)=>pose(f,i,dt,t));
   const g=1-Math.exp(-(calm<1?60:7)*real); look.f.lerp(want.f,g); look.d+=(want.d-look.d)*g; look.x+=(want.x-look.x)*g; look.y+=(want.y-look.y)*g;
   const sway=calm<1?0:Math.sin(t*.07)*.03*Math.min(1,look.d/D); look.x+=sway; camera.position.copy(look.f).addScaledVector(facing(look,tmpV),look.d); look.x-=sway; camera.lookAt(look.f); camera.updateMatrixWorld();
@@ -885,7 +929,7 @@ build(); layout(); try{ localStorage.removeItem('fishtank-zoom'); }catch(e){} ad
 school.p.set(half*.35,floor*.3,.2); school.goal.set(-half*.4,.3,0); school.t=9;
 restore();
 let last=performance.now(); msg.remove(); renderer.setAnimationLoop(n=>{ const dt=Math.min(.05,Math.max(0,(n-last)/1000)); last=n; frame(dt); });
-window.__tank={MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
+window.__tank={solid,depth,hull,MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
 </script>
 </body>
 </html>
