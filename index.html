@@ -102,7 +102,7 @@ canvas:active{cursor:grabbing}
 .row input{width:100%;font:700 17px Grandstander,"Trebuchet MS",sans-serif;color:inherit;background:none;border:0;border-bottom:2px dashed #d5c08e;padding:4px 0;min-height:32px;border-radius:0}
 .row input:focus{outline:0;border-bottom:2px solid var(--ink)}
 .row b{display:block;font-size:17px}
-.row small{font-size:15px}
+.row small{font-size:15px}.row small.bond{display:block;color:#b03a5b;overflow-wrap:anywhere}
 .row .btn{padding:4px 12px;font-size:16px}
 .row div:last-child{display:flex;gap:6px}
 .free{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:22px}
@@ -547,7 +547,7 @@ function join(rec){
   scene.add(f.g,f.sh); all.push(f); (f.kind=='tetra'?shoal:agents).push(f); slots(); dress(f,rec.wear);
   const x=halfAt(0)*.8; if(f.kind=='tetra') f.p.copy(school.p).add(tmpV.copy(f.slot).multiplyScalar(size)); else { f.p.set(rnd(-x,x),lerp(floor,top,rnd(...f.band)),rnd(Z0,Z1)); }
   inside(f,f.p); if(f.kind!='tetra') begin(f,'wander'); return f; }
-function leave(f){ if(f.kind!='tetra') begin(f,'rest'); if(f.orb){ scene.remove(f.orb); f.orb=null; } if(glass.fish==f) glass.fish=null; if(f.bite) scene.remove(f.bite.m); if(f.flake) f.flake.by=null; for(const a of [all,agents,shoal]){ const i=a.indexOf(f); if(i>=0) a.splice(i,1); } trash(f.g); trash(f.sh); slots(); }
+function leave(f){ for(let i=hearts.length;i--;) if(hearts[i].f==f&&!hearts[i].o){ scene.remove(hearts[i].m); hearts.splice(i,1); } if(f.kind!='tetra') begin(f,'rest'); if(f.orb){ scene.remove(f.orb); f.orb=null; } if(glass.fish==f) glass.fish=null; if(f.bite) scene.remove(f.bite.m); if(f.flake) f.flake.by=null; for(const a of [all,agents,shoal]){ const i=a.indexOf(f); if(i>=0) a.splice(i,1); } trash(f.g); trash(f.sh); slots(); }
 const slots=()=>shoal.forEach((f,i)=>f.slot=V(...SPOTS[i%SPOTS.length]));
 const tmpV=V(0,0), school={p:V(0,0),v:V(.3,0),goal:V(0,0),a:0,av:0,t:0,pause:0,path:null,tight:1};
 let call=null;
@@ -907,13 +907,14 @@ function reflect(){ const f=glass.fish; if(!f||!glass.at) return; const m=toWorl
 /* ---------- deciding what to do ---------- */
 function roam(f){ const l=lim(f), x=halfAt(0)-f.r*size; let nx=rnd(-x,x); if(Math.abs(nx-f.p.x)<x*.6) nx=f.p.x>0?rnd(-x,-x*.2):rnd(x*.2,x);
   inside(f,f.goal.set(nx,lerp(l.lo,l.hi,rnd(...f.band)),clamp(f.p.z+rnd(-4.5,4.5),Z0+.6,Z1))); }
-function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.rail=f.next=null; f.nap=false; if(f.act||f.state=='habit') habitEnd(f); if(s!='habit') f.tell=false; if(f.flake){ f.flake.by=null; f.flake=null; } f.state=s; f.face=null; f.nose=0; f.want=f.speed; f.done=false; const l=lim(f), right=Math.cos(f.yaw)>0;
+function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.rail=f.next=null; f.nap=false; if(f.act||f.state=='habit') habitEnd(f); if(s!='habit') f.tell=false; if(f.duo&&deco!==f.duo.with) f.duo=null; f.mime=null; if(f.flake){ f.flake.by=null; f.flake=null; } f.state=s; f.face=null; f.nose=0; f.want=f.speed; f.done=false; const l=lim(f), right=Math.cos(f.yaw)>0;
   if(s=='wander'){ f.t=22; roam(f); }
-  if(s=='habit') habitStart(f);
+  if(s=='habit'){ habitStart(f); if(f.state=='habit') bringFriend(f); }
+  if(s=='stroll'||s=='snuggle'||s=='join') return duoStart(f,s,deco);
   if(s=='eat'){ f.t=60; f.want=f.speed*1.7; f.goal.copy(f.p); }
   if(s=='rest'){ f.t=rnd(5,10)*(1+(f.kind=='catfish'?0:1.5*night)); f.goal.copy(f.p); f.face=right?-.45:-2.7; }
   if(s=='greet'){ f.t=rnd(8,11)+(Z1-f.p.z)*1.3; inside(f,f.goal.set(f.p.x*.5+rnd(-.8,.8),lerp(l.lo,l.hi,f.kind=='catfish'||f.kind=='crab'?0:.45),Z1)); f.face=right?-1.15:-2.0; }
-  if(s=='visit'){ f.t=rnd(7,11); f.want=f.speed*1.2; f.pal=pick(all.filter(o=>o!=f&&!o.rail&&!o.nap&&(f.kind!='catfish'||o.kind!='tetra'))); if(!f.pal) return begin(f,'wander'); }
+  if(s=='visit'){ f.t=rnd(7,11); f.want=f.speed*1.2; { const L=all.filter(o=>o!=f&&!o.rail&&!o.nap&&(f.kind!='catfish'||o.kind!='tetra')), best=friendOf(f); f.pal=L.includes(best)&&Math.random()<.6?best:L.map(o=>[Math.random()**(1/(o.kind=='tetra'?.5:1+bondOf(f,o)*.35*spark(f,o))),o]).sort((a,b)=>b[0]-a[0])[0]?.[1]; } if(!f.pal) return begin(f,'wander'); }
   if(s=='nibble'){ f.t=rnd(11,15); inside(f,f.goal.set(f.p.x+rnd(-2,2),floor,f.p.z+rnd(-1,2))); f.face=right?-.5:-2.65; f.nose=f.kind=='catfish'?-.14:-.5; }
   if(s=='play'){ const d=deco||decors.filter(d=>d!=f.balk&&d.def.who.includes(f.kind)&&d.users.size<d.def.cap).map(d=>[Math.random()**(3+d.g.position.distanceTo(f.p)),d]).sort((a,b)=>b[0]-a[0])[0]?.[1]; if(!d) return begin(f,'wander');
     f.t=28+d.g.position.distanceTo(f.p)/(f.speed*pace)*1.4; f.at=d; d.users.add(f); for(let i=0;i<4;i++){ f.next=plan(f,d); if(clearRun(f,d,f.next.W)) break; f.next=null; } if(!f.next){ f.balk=d; return begin(f,'wander'); } f.want=f.speed*1.15; const via=detour(f,d,f.next.W[0]); f.legs=via?[via,f.next.W[0]]:[f.next.W[0]]; f.goal.copy(f.legs.shift()); }
@@ -921,7 +922,7 @@ function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.
   if(s=='come'){ f.t=6+Math.min(12,f.p.distanceTo(call.p)*.8); f.want=f.speed*2; const i=agents.indexOf(f); inside(f,f.goal.copy(call.p).add(V(Math.cos(i*1.6+.6)*1.45*size,Math.sin(i*1.6+.6)*1.1*size,i*.12))); f.face=right?-1.0:-2.15; clear(f,f.goal); }
 }
 function choose(f){ if(f.state=='wander'&&--f.hops>0) return begin(f,'wander'); f.hops=1+(0|Math.random()*3);
-  let k=Object.entries(f.like).filter(([n])=>(n!=f.state||n=='wander')&&(n!='habit'||habitFits(f,HABIT[f.kind]))&&(n!='play'||decors.some(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap))), m=([n,w])=>w*(n=='habit'?lerp(HABIT[f.kind].day||1,HABIT[f.kind].night||1,night)*(music.on&&HABIT[f.kind].music||1):n=='rest'?(f.kind=='catfish'?1-.8*night:1+4*night):n=='greet'?1-.5*night:1), s=Math.random()*k.reduce((a,b)=>a+m(b),0); for(const e of k) if((s-=m(e))<=0) return begin(f,e[0]); begin(f,'wander'); }
+  let k=Object.entries(f.like).filter(([n])=>(n!=f.state||n=='wander')&&(n!='habit'||habitFits(f,HABIT[f.kind]))&&(n!='stroll'&&n!='snuggle'||idle2(friendOf(f)))&&(n!='play'||decors.some(d=>d.def.who.includes(f.kind)&&d.users.size<d.def.cap))), m=([n,w])=>w*(n=='habit'?lerp(HABIT[f.kind].day||1,HABIT[f.kind].night||1,night)*(music.on&&HABIT[f.kind].music||1):n=='snuggle'?1+4*night:n=='visit'&&!friendOf(f)?2.2:n=='rest'?(f.kind=='catfish'?1-.8*night:1+4*night):n=='greet'?1-.5*night:1), s=Math.random()*k.reduce((a,b)=>a+m(b),0); for(const e of k) if((s-=m(e))<=0) return begin(f,e[0]); begin(f,'wander'); }
 const hello=(f,you)=>{ if(you) chirp('hello',f.p); for(const o of f.kind=='tetra'?shoal:[f]) if(o.trick>1){ o.trick=0; if(o.kind=='tetra'&&!school.path) school.av=5; } };
 function callFish(p){ chirp('call',p); call={p,t:12}; school.goal.copy(p).add(V(0,-.9*size)); school.t=11; school.pause=0; school.path=null;
   for(const f of agents){ f.wait=(1-f.bold)*2.2+rnd(0,.4); if(f.kind=='puffer'&&f.p.distanceTo(p)<1.3) hello(f); } }
@@ -930,12 +931,12 @@ function callFish(p){ chirp('call',p); call={p,t:12}; school.goal.copy(p).add(V(
 const dir=V(0,0), av=V(0,0), del=V(0,0), QT=-Math.PI/2, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function steer(f,dt){
   if(f.esc>0){ f.esc-=dt; f.goal.copy(f.escTo); f.want=Math.max(f.want,.8); f.face=null; if(f.p.distanceTo(f.escTo)<.4) f.esc=0; }
-  else { f.wedged=f.rub>.001?(f.wedged||0)+dt:Math.max(0,(f.wedged||0)-dt*.5); (f.mark??=f.p.clone()); if(f.p.distanceTo(f.mark)>.4||f.p.distanceTo(f.goal)<.45||f.state=='rest'){ f.mark.copy(f.p); f.stall=0; } else f.stall=(f.stall||0)+dt; if(f.wedged>1.4||f.stall>2.6){ f.wedged=0; f.esc=3; f.stall=0; tmpV.set(0,0,0); for(const d of decors) if(depth(f,d,f.p,0,0,dot3,f.r*size+1.2)>.01) tmpV.add(way.normalize()); for(const o of all) if(o!=f&&(del.subVectors(f.p,o.p)).length()<(f.r+o.r)*size*1.4) tmpV.addScaledVector(del.normalize(),.6); if(tmpV.length()<.2) tmpV.set(rnd(-1,1),0,rnd(-1,1)); tmpV.normalize().multiplyScalar(1.9); tmpV.y=Math.max(tmpV.y,0)+rnd(.6,1.8); (f.escTo??=V(0,0)).copy(f.p).add(tmpV); inside(f,f.escTo); } }
+  else { f.wedged=f.rub>.001?(f.wedged||0)+dt:Math.max(0,(f.wedged||0)-dt*.5); (f.mark??=f.p.clone()); if(f.p.distanceTo(f.mark)>.4||f.p.distanceTo(f.goal)<.45||f.state=='rest'||f.duo&&f.p.distanceTo(f.goal)<1.1){ f.mark.copy(f.p); f.stall=0; } else f.stall=(f.stall||0)+dt; if(f.wedged>1.4||f.stall>2.6){ f.wedged=0; f.esc=3; f.stall=0; tmpV.set(0,0,0); for(const d of decors) if(depth(f,d,f.p,0,0,dot3,f.r*size+1.2)>.01) tmpV.add(way.normalize()); for(const o of all) if(o!=f&&(del.subVectors(f.p,o.p)).length()<(f.r+o.r)*size*1.4) tmpV.addScaledVector(del.normalize(),.6); if(tmpV.length()<.2) tmpV.set(rnd(-1,1),0,rnd(-1,1)); tmpV.normalize().multiplyScalar(1.9); tmpV.y=Math.max(tmpV.y,0)+rnd(.6,1.8); (f.escTo??=V(0,0)).copy(f.p).add(tmpV); inside(f,f.escTo); } }
   dir.subVectors(f.goal,f.p); const dist=dir.length(); if(dist>1e-4) dir.divideScalar(dist);
   av.set(0,0,0);
   for(const o of all){ if(o==f) continue; del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), v=Math.min(1,Math.abs(del.y)/q), wide=e=>1/Math.sqrt((1-v*v)/(e.r*e.r)+v*v/(Math.max(e.r*.62,e.low)**2)), R=(wide(f)+wide(o))*size*(o.kind==f.kind&&f.kind=='tetra'?lerp(.55,1,school.tight):1), far=R*(f.kind==o.kind&&f.kind=='tetra'?1.05:1.5);
-    if(q<far){ const k=(1-q/far)*(o.kind=='tetra'&&f.kind!='tetra'?.6:2)/q; av.addScaledVector(del,k); if(f.kind!='tetra'&&o.kind!='tetra'){ av.x-=del.z*k*.7; av.z+=del.x*k*.7; av.y+=(f.seed>o.seed?1:-1)*k*q*.35; } }
-    if(q<R*.92&&!(f.kind!='tetra'&&o.kind=='tetra')) f.p.addScaledVector(del,(R*.92-q)*(o.rail||o.nap?3.4:2.2)*dt/q); }
+    if(q<far){ const k=(1-q/far)*(o.kind=='tetra'&&f.kind!='tetra'?.6:f.duo?.with==o?.22:2)/q; av.addScaledVector(del,k); if(f.kind!='tetra'&&o.kind!='tetra'){ av.x-=del.z*k*.7; av.z+=del.x*k*.7; av.y+=(f.seed>o.seed?1:-1)*k*q*.35; } }
+    if(q<R*(f.duo?.with==o?.74:.92)&&!(f.kind!='tetra'&&o.kind=='tetra')) f.p.addScaledVector(del,(R*(f.duo?.with==o?.74:.92)-q)*(o.rail||o.nap?3.4:2.2)*dt/q); }
   if(!(f.kind=='tetra'&&school.path)) for(const o of [...obstacles,eye]){ del.subVectors(f.p,o.p); const q=Math.max(.01,del.length()), far=o.r+f.r*size*.75+.45; if(q<far){ const k=(1-q/far)*3.4*(f.state=='play'?clamp((f.t-8)/18,0,1):1); del.divideScalar(q); av.addScaledVector(del,k); tmpV.set(-del.z,0,del.x); av.addScaledVector(tmpV,k*.7*(tmpV.dot(dir)<0?-1:1)); } }
   if(!(f.kind=='tetra'&&school.path)) wary(f);
   const settled=dist<(f.act&&!HABIT[f.kind].roam?1.3:.35), pull=Math.min(1,dist/.5);
@@ -962,11 +963,11 @@ function live(dt){
     if(f.next&&(f.dist<.42||f.dist<1.1&&(f.t<20||f.legs.length))){ if(f.legs.length) f.goal.copy(f.legs.shift()); else { const W=f.next.W; W[0]=f.p.clone(); f.rail={...f.next,W,t:0,curve:new THREE.CatmullRomCurve3(W,false,'catmullrom',.5)}; f.next=null; f.rail.go?.(); f.dist=9; continue; } }
     if(f.state=='visit'){ if(!all.includes(f.pal)||f.pal.rail||f.pal.nap){ begin(f,'wander'); continue; } del.subVectors(f.p,f.pal.p).setY((f.p.y-f.pal.p.y)*.4); if(del.lengthSq()<.01) del.set(1,0,0); inside(f,f.goal.copy(f.pal.p).addScaledVector(del.normalize(),(f.r+f.pal.r)*size*1.3)); f.look.subVectors(f.pal.p,f.p); }
     else if(f.face!==null&&f.dist<.5) f.look.set(0,.1,1); else f.look.subVectors(f.goal,f.p).setLength(1).add(V(0,0,.5));
-    if(!f.done&&f.dist<.5&&(f.state=='greet'||f.state=='visit')){ f.done=true; if(Math.random()<.55) hello(f); }
+    if(!f.done&&f.dist<.5&&(f.state=='greet'||f.state=='visit')){ f.done=true; if(f.state=='visit'){ grow(f,f.pal,3); if(friendOf(f)==f.pal){ love(f); if(idle2(f.pal)) hello(f.pal); } } if(Math.random()<.55) hello(f); }
     if(f.state=='eat'&&f.flake){ reachFor(f); f.want=Math.max(f.dist<1.3?.62:1.0,f.speed*(f.dist<1.3?1.1:1.7)); }
-    if(f.state=='habit') habitStep(f,dt);
+    if(f.state=='habit') habitStep(f,dt); else if(f.duo&&(f.state=='stroll'||f.state=='snuggle'||f.state=='join')) duoStep(f,dt); else if(f.state=='stroll'||f.state=='snuggle'||f.state=='join') f.t=-1;
     if(f.t<0||f.state=='wander'&&f.dist<.45) choose(f);
-    steer(f,dt); f.sleep=damp(f.sleep,f.state=='rest'&&f.spd<.12?1:0,.9,dt);
+    steer(f,dt); f.sleep=damp(f.sleep,(f.state=='rest'||f.state=='snuggle')&&f.spd<.14&&f.dist<.6?1:0,.9,dt);
   }
   // The tetras share one plan and each holds a place in the group.
   const s=school; if(!shoal.length) return; s.t-=dt; s.pause-=dt;
@@ -1029,6 +1030,65 @@ function habitEnd(f){ f.act=null; f.r=KIND[f.kind].r; }
 function askHabit(f){ if(f.kind=='tetra'){ if(shoal.length<3||school.form||school.path) return false; formUp(); say('The tetras are making '+(shoal.length>6?'a heart':'a ring')+'.'); return true; }
   const h=HABIT[f.kind]; if(!h||f.act) return false; if(f.rail||f.out||f.state=='eat'){ say(f.rec.name+' is busy just now. Try again in a moment.'); return true; } begin(f,'habit'); if(f.state=='habit'&&!f.act) f.want=f.speed*1.8; f.tell=true; if(f.act) tellHabit(f); else { say(f.rec.name+' is finding a good spot.'); hello(f,1); } return true; }
 function habitPose(P,f,t,dt){ const h=HABIT[f.kind]; if(!h) return; const a=f.act; if(a) f.hu=a.t; f.hk=damp(f.hk||0,a&&a.t<a.len-.6?1:0,a?4:6,dt); if(f.hk>.004||a){ f.hOn=true; h.pose(P,f.hk,f.hu||0,f,t,dt); P.k=f.hk; } else if(f.hOn){ f.hOn=false; f.hk=0; h.rest?.(f); } }
+/* ---------- friendship: it grows from time spent together, and shows in what they do ---------- */
+const BOND=10, bondKey=(a,b)=>a<b?a+'|'+b:b+'|'+a, bondOf=(f,g)=>save.bonds[bondKey(f.rec.id,g.rec.id)]||0;
+const DEAR={otter:['duckling','turtle'],dolphin:['penguin','narwhal'],crab:['octopus','catfish'],puffer:['angelfish','goldfish'],axolotl:['catfish','octopus'],jelly:['betta','turtle'],gramma:['goldfish','crab'],narwhal:['penguin'],duckling:['goldfish']}; // kinds that take to each other a little faster
+const spark=(f,g)=>{ let h=7; for(const c of bondKey(f.rec.id,g.rec.id)) h=(h*31+c.charCodeAt(0))%997; return (.6+h/997)*(DEAR[f.kind]?.includes(g.kind)||DEAR[g.kind]?.includes(f.kind)?1.5:1); };
+let ties=new Map(), tieAt=0, unsaved=0; // who is whose best friend among the fish in the tank now
+function matchUp(){ const L=[]; for(let i=0;i<agents.length;i++) for(let j=i+1;j<agents.length;j++){ const f=agents[i], g=agents[j], b=bondOf(f,g); if(b>=BOND) L.push([b*(save.pals.includes(bondKey(f.rec.id,g.rec.id))?1.35:1),f,g]); }
+  L.sort((a,b)=>b[0]-a[0]); ties=new Map(); for(const [,f,g] of L) if(!ties.has(f)&&!ties.has(g)){ ties.set(f,g); ties.set(g,f); if(news(f,g)) say(f.rec.name+' and '+g.rec.name+' are best friends now!'); }
+  if(agents.length%2) for(const [,f,g] of L) for(const [a,b] of [[f,g],[g,f]]) if(!ties.has(a)&&[...ties.values()].filter(x=>x==b).length<2){ ties.set(a,b); if(news(a,b)) say(a.rec.name+' has found a best friend in '+b.rec.name+'!'); } } // with an odd number, somebody makes it a trio
+function news(f,g){ const k=bondKey(f.rec.id,g.rec.id); if(save.pals.includes(k)) return false; save.pals.push(k); if(save.pals.length>300) save.pals.shift(); love(f,3); love(g,3); hello(f); hello(g); keep(); return tab===null&&!chosen; }
+const friendOf=f=>{ const g=ties.get(f); return g&&agents.includes(g)?g:null; };
+function grow(f,g,k){ if(f==g||f.kind=='tetra'||g.kind=='tetra') return; const key=bondKey(f.rec.id,g.rec.id), was=save.bonds[key]||0, taken=friendOf(f)&&friendOf(f)!=g||friendOf(g)&&friendOf(g)!=f; save.bonds[key]=Math.min(100,was+k*spark(f,g)*(taken?.35:1)); unsaved+=k; }
+function friendly(dt){ // called a few times a second
+  for(let i=0;i<agents.length;i++) for(let j=i+1;j<agents.length;j++){ const f=agents[i], g=agents[j], q=f.p.distanceTo(g.p); if(q<(f.r+g.r)*size*2) grow(f,g,dt*(f.duo?.with==g||f.pal==g&&f.state=='visit'||g.pal==f&&g.state=='visit'?1.2:.38)); }
+  if((tieAt-=dt)<0){ tieAt=2.5; matchUp(); } if(unsaved>60){ unsaved=0; keep(); } }
+addEventListener('pagehide',()=>{ if(unsaved>1&&save) keep(); });
+const bondLine=rec=>{ if(rec.kind=='tetra') return shoal.length>1?'Never far from the other tetras':''; const f=agents.find(f=>f.rec==rec); if(!f) return ''; const g=friendOf(f); if(g) return 'Best friends with '+g.rec.name; let b=null,m=3; for(const o of agents) if(o!=f&&bondOf(f,o)>m) m=bondOf(f,o),b=o; return b?'Getting to know '+b.rec.name:'Still making friends'; };
+
+/* hearts */
+const heartGeo=(()=>{ const s=new THREE.Shape(); s.moveTo(0,-.9); s.bezierCurveTo(-1.5,.1,-1.0,1.15,-.42,.98); s.bezierCurveTo(-.15,.9,0,.65,0,.5); s.bezierCurveTo(0,.65,.15,.9,.42,.98); s.bezierCurveTo(1.0,1.15,1.5,.1,0,-.9); return new THREE.ExtrudeGeometry(s,{depth:.22,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:3,curveSegments:9}).translate(0,0,-.11); })(), hearts=[];
+function love(f,n=1){ for(let i=0;i<n&&hearts.length<24;i++){ const m=part(heartGeo,'flat',pick(['#ff7f9f','#ff9fb8','#ff6f8f']),{pale:1,line:false}); m.scale.setScalar(.001); scene.add(m); hearts.push({m,f,t:-.28*i,x:rnd(-.35,.35),s:rnd(0,6),r:rnd(.10,.145)}); } }
+function beating(dt){ for(let i=hearts.length;i--;){ const h=hearts[i]; h.t+=dt; if(h.t<0) continue; if(!h.o) h.o=h.f.g.position.clone().add(V(h.x,h.f.low*size+.25,.25)); const k=h.t/1.9; if(k>=1){ scene.remove(h.m); h.m.material.dispose(); hearts.splice(i,1); continue; }
+  h.m.position.set(h.o.x+Math.sin(h.t*3+h.s)*.10,h.o.y+h.t*.62,h.o.z); h.m.quaternion.copy(camera.quaternion); h.m.rotateZ(Math.sin(h.t*4+h.s)*.18); h.m.scale.setScalar(h.r*Math.min(1,k*7)*(k>.75?1-(k-.75)/.25:1)+.001); } }
+
+/* things friends do together: stroll (one leads, one keeps close), snuggle (nap side by side) and join (copy or keep company with a friend's habit) */
+const idle2=g=>g&&!g.rail&&!g.act&&!g.nap&&!g.flake&&!g.out&&(['wander','rest','visit','nibble','greet'].includes(g.state)||g.state=='play'&&!g.next?.go&&g.p.distanceTo(g.goal)>3);
+const beside=(f,g,k=1)=>(f.r+g.r)*size*k;
+function together(f,g,lead){ f.duo={with:g,lead,side:f.p.x<g.p.x?-1:1}; }
+function duoStart(f,s,g){ // both sides call this; the leader brings the friend along
+  const lead=!g; if(lead){ g=friendOf(f); if(!idle2(g)) return begin(f,'wander'); } together(f,g,lead); f.side=f.duo.side;
+  if(s=='stroll'){ f.t=lead?rnd(17,26):40; f.want=f.speed; if(lead) roam(f); else f.goal.copy(g.p); }
+  if(s=='snuggle'){ f.t=lead?rnd(13,20)*(1+1.2*night):60; if(lead){ const a=lim(f), b=lim(g), low=Math.max(a.lo,b.lo), x=halfAt(0)*.75; const c=f.spot=V(clamp((f.p.x+g.p.x)/2,-x,x),night>.5||f.band[1]<.1||g.band[1]<.1?low+.05:clamp((f.p.y+g.p.y)/2,low,Math.min(a.hi,b.hi)),clamp((f.p.z+g.p.z)/2,Z0+2,Z1-1)); const y=c.y; for(let i=0;i<4;i++){ open(c,beside(f,g,1)+.2); if(y<low+.2) c.y=y; } inside(f,c); } snugSpot(f); }
+  if(s=='join'){ f.t=34; f.mime=null; joinSpot(f); }
+  if(lead) begin(g,s,f); }
+function snugSpot(f){ const g=f.duo.with, c=(f.duo.lead?f:g).spot; if(!c) return; const l=lim(f); f.goal.set(c.x+f.duo.side*beside(f,g,.52),clamp(c.y,l.lo,l.hi),c.z); f.face=f.duo.side<0?-.62:-2.52; }
+function joinSpot(f){ const g=f.duo.with, h=HABIT[g.kind], l=lim(f), c=g.act?g.p:g.goal, s=f.duo.side; f.goal.set(c.x+s*(beside(f,g,1.12)+(h.room>2?1.7:h.room>1.45?.7:.25)),clamp(c.y,l.lo,l.hi),c.z+.35); inside(f,f.goal); f.face=s<0?-.55:-2.6; }
+const partnered=f=>{ const g=f.duo?.with; return g&&agents.includes(g)&&g.duo?.with==f&&!g.out; };
+function duoStep(f,dt){ const g=f.duo?.with; if(!partnered(f)||f.state!='join'&&g.state!=f.state&&!(f.state=='stroll'&&g.state=='habit')){ f.t=-1; if(f.mime) f.mime=null; return; } const q=f.p.distanceTo(g.p), d=f.duo;
+  if(f.state=='stroll'){ if(d.lead){ f.want=f.speed*(q>beside(f,g,2.6)?.35:.82); if(f.dist<.6) roam(f); if(!d.sweet&&q<beside(f,g,1.7)&&f.t<14){ d.sweet=true; love(f); love(g); } }
+    else { const l=lim(f), away=del.subVectors(f.p,g.p).setY(0); if(away.lengthSq()<.01) away.set(0,0,1); away.normalize(); const nx=-Math.sin(g.yaw), nz=-Math.cos(g.yaw), s=away.x*nx+away.z*nz<0?-1:1, w=beside(f,g,1.15), b=-.35*size; f.goal.set(g.p.x+nx*s*w+Math.cos(g.yaw)*(b+g.spd*.9),clamp(g.p.y+.12,l.lo,l.hi),g.p.z+nz*s*w-Math.sin(g.yaw)*(b+g.spd*.9)); inside(f,f.goal); f.want=clamp(g.spd*1.0+(f.goal.distanceTo(f.p)-.7)*.9,.15,f.speed*1.8); f.look.subVectors(g.p,f.p).add(V(0,0,.6)); } }
+  if(f.state=='snuggle'){ snugSpot(f); f.want=f.speed*.9; if(f.dist<.5){ d.near=(d.near||0)+dt; if(!d.sweet&&d.near>1.2&&g.dist<.6){ d.sweet=true; love(f); } } }
+  if(f.state=='join'){ if(g.state!='habit'&&!f.mime){ if(d.saw){ love(f,2); love(g); hello(f); } f.t=-1; return; } if(!f.mime?.on) joinSpot(f); f.want=f.speed*1.7; if(g.act){ d.saw=true; const c=MIME[g.kind]; if(!f.mime&&c&&calm==1&&f.dist<1.2&&g.act.t>.5&&g.act.t<g.act.len*.75) f.mime={kind:g.kind,t:0,len:c.len,on:c.len<20}; }
+    if(f.mime&&(f.mime.t+=dt)>f.mime.len||f.mime&&!f.mime.on&&g.state!='habit') f.mime=null; f.look.subVectors(g.p,f.p).add(V(0,0,.5)); } }
+// how a friend copies a habit: a beat late and never quite right
+const MIME={
+ dolphin:{len:5.4,pose(P,k,u,f){ const a=ease(clamp(u/3.6,0,1))*Math.PI*2, R=.75; fwd(P,f,Math.sin(a)*R*k); P.y+=(1-Math.cos(a))*R*k; P.nose+=turnBy(a,k); P.roll+=(Math.sin(u*5)*.35*bell(u,.4,3.6)+Math.sin(u*7)*.38*bell(u,3.5,5.4))*k; }},
+ goldfish:{len:5,pose(P,k,u,f){ P.yaw-=turnBy(ease(clamp(u/3.2,0,1))*Math.PI*4,k); P.roll+=Math.sin(u*6)*.35*bell(u,3,5)*k; }},
+ angelfish:{len:6,pose(P,k,u,f){ P.yaw+=turnBy(ease(clamp(u/4.6,0,1))*Math.PI*2,k); P.y+=bell(u,.2,4.6)*.3*k; P.roll+=Math.sin(u*4.2)*.24*bell(u,.4,5.8)*k; }},
+ crab:{len:99,pose(P,k,u,f,t){ const b=beatNow(t)-.18, s=Math.sin(Math.PI*b); across(P,f,s*.16*k); P.y+=Math.abs(Math.cos(Math.PI*b))**2*.12*k; P.roll+=s*.20*k; }},
+ otter:{len:99,pose(P,k,u,f,t){ P.roll+=(Math.PI*.86+Math.sin(t*.9)*.16)*k*sm(.2,2.4,u); P.y+=Math.sin(t*1.05+1)*.08*k; P.lid=.7; }},
+ duckling:{len:5.5,pose(P,k,u,f){ P.nose-=1.0*sm(.3,1.2,u)*(1-sm(2.6,3.2,u))*k; P.roll+=Math.sin(u*9)*.3*bell(u,3,5.3)*k; }},
+ octopus:{len:99,pose(P,k,u,f,t){ P.y+=Math.sin(u*2.2+.6)*.08*k; P.yaw+=Math.sin(u*.9+.5)*.25*k; }},
+ puffer:{len:6.4,pose(P,k,u,f){ const p=sm(.2,1.4,u)*(1-sm(4,4.5,u)); P.sc*=1+.10*p*k; P.y+=.5*sm(.8,3.8,u)*(1-sm(4.2,5.8,u))*k; P.lid=lerp(-1.62,-.3,p); }}};
+function mimePose(P,f,t,dt){ const m=f.mime; if(m) f.mu=m.t, f.mk0=m.kind; f.mk=damp(f.mk||0,m&&m.t<m.len-.6?1:0,m?4:6,dt); if(f.mk>.004&&f.mk0) MIME[f.mk0].pose(P,f.mk,f.mu,f,t,dt),P.k=Math.max(P.k,f.mk); else f.mk=0;
+  if(f.state=='snuggle'){ P.lid=.95; P.k=Math.max(P.k,Math.min(1,f.sleep*1.4)); const w=f.duo?.side||1; P.roll+=0; P.nose+=Math.sin(t*1.1+(w>0?1:0))*.03*f.sleep; }
+  if(f.state=='join'&&!m&&f.duo?.saw&&f.dist<1){ P.nose+=Math.sin(t*2.6+f.seed)*.06; const g=f.duo.with; if(g.kind=='catfish'||g.kind=='axolotl'){ P.lid=.55; P.k=Math.max(P.k,.9); } } }
+function bringFriend(f){ const g=friendOf(f); if(!g||!idle2(g)||g.p.distanceTo(f.p)>13||!f.tell&&Math.random()>.9) return; together(f,g,true); begin(g,HABIT[f.kind].roam?'stroll':'join',f); }
+// sharing food: someone who has eaten more noses a flake along to their friend
+function share(f,k){ const g=friendOf(f); if(!g||g.flake||g.rail||g.act||g.nap||(g.full||0)>(f.full||0)+.02||g.full>=1||k.gift||(f.gave||0)>0||g.p.distanceTo(f.p)>7) return false; f.gave=14; k.gift=g; k.rest=false; k.by=null; f.flake=null; love(f); hello(f); begin(g,'eat'); g.flake=k; k.by=g; g.chase=12; grow(f,g,4); return true; }
+for(const k in HABIT){ KIND[k].like.stroll=6; KIND[k].like.snuggle=2.6; }
 // the tetras draw a shape together: a heart if there are enough of them, otherwise a slowly turning ring
 function formUp(){ const s=school; s.path=null; s.pause=0; s.form={t:0,on:false}; s.goal.set(clamp(s.p.x+rnd(-3,3),-halfAt(0)*.6,halfAt(0)*.6),clamp(s.p.y+rnd(-1.5,1.5),lerp(floor,top,.48),lerp(floor,top,.72)),clamp(s.p.z+rnd(-2,2),-4,1)); open(s.goal,2.6); s.t=30; }
 function holdForm(f,dt){ const s=school, g=tmp.copy(s.p).add(formAt(shoal.indexOf(f),shoal.length,s.form.t,tmpV)); inside(f,g); const q=1-Math.exp(-1.7*Math.min(1,.35+s.form.t*.5)*dt), far=g.distanceTo(f.p); f.p.lerp(g,q); bump(f,4*dt); const d=wrap((far>.8?Math.atan2(-(g.z-f.p.z)*.4,g.x-f.p.x):Math.abs(g.x-s.p.x)<.2?-1.57:g.x<s.p.x?-2.76:-.38)-f.yaw); f.yawV=damp(f.yawV,clamp(d*2.4,-3,3),6,dt); f.yaw+=f.yawV*dt; f.pitch=damp(f.pitch,0,3,dt); f.spd=damp(f.spd,Math.min(1.4,.25+far),3,dt); f.dist=far; f.look.set(0,.1,1); f.sleep=0; }
@@ -1056,7 +1116,7 @@ function pose(f,i,dt,t){
     if(['angelfish','betta','turtle','narwhal','axolotl','dolphin','otter'].includes(f.kind)){ yaw+=e*Math.PI*2; g.position.y+=bump*.12; }
     if(f.bell) g.position.y+=bump*.7;
     if(cat){ g.position.y+=bump*.3; nose+=Math.sin(T*Math.PI*2)*.25; } }
-  const P={x:0,y:0,z:0,yaw:0,nose:0,roll:0,sc:1,lid:null,k:0,after:null}; habitPose(P,f,t,dt); g.position.x+=P.x; g.position.y+=P.y; g.position.z+=P.z; yaw+=P.yaw; nose+=P.nose; roll+=P.roll; sc*=P.sc;
+  const P={x:0,y:0,z:0,yaw:0,nose:0,roll:0,sc:1,lid:null,k:0,after:null}; habitPose(P,f,t,dt); if(f.duo||f.mk) mimePose(P,f,t,dt); g.position.x+=P.x; g.position.y+=P.y; g.position.z+=P.z; yaw+=P.yaw; nose+=P.nose; roll+=P.roll; sc*=P.sc;
   if(f.yawnIn!==undefined&&(f.yawnIn-=dt)<0){ delete f.yawnIn; f.yt=0; f.yl=1.8; } f.yawn=0; if(f.yt<f.yl){ f.yt+=dt; f.yawn=Math.sin(Math.PI*Math.min(1,f.yt/f.yl))**.7; }
   if(f.munch>0) nose+=Math.sin((f.munch0-f.munch)*Math.PI*2*(f.kind=='tetra'?3.6:2.6))*.07*(f.munch/f.munch0);
   if(f.bell){ nose*=.25; const u=Math.sin(f.F.uPh.value); f.bell.scale.set(1+.07*u,1-.07*u,1+.07*u); g.position.y+=.10*u; }
@@ -1087,7 +1147,7 @@ function fishAt(x,y,finger){ let best=null, bd=1; for(const f of all){ const q=s
 function tap(x,y,finger,under0){ if(popPearl(x,y)) return; if(feeding>0){ const p=under(x,y).clone(); if(p.y<floor+2) p.y=floor+2.4; ripple(x,y); feeding=14; return sprinkle(p); } if(chosen){ const d=hitDecor(x,y); if(d!=chosen) select(d); return; } const n=performance.now(), t=lastTap; lastTap=null;
   if(t&&n-t.at<1100&&all.includes(t.f)){ const q=screen(t.f.g.position); if(Math.min(Math.hypot(x-t.x,y-t.y),Math.hypot(x-q.x,y-q.y))<(finger?64:36)&&askHabit(t.f)) return; } // the second tap belongs to the same fish, even if it has moved on
   const hit=under0||fishAt(x,y,finger), d=hit&&hit.sure?null:hitDecor(x,y);
-  if(hit&&!d){ lastTap={f:hit.f,at:n,x,y}; return hello(hit.f,1); }
+  if(hit&&!d){ lastTap={f:hit.f,at:n,x,y}; const pal=friendOf(hit.f); if(pal&&!pal.act&&pal.p.distanceTo(hit.f.p)<3.2) setTimeout(()=>{ hello(pal); love(pal); },380); return hello(hit.f,1); }
   if(d) return d.def.tap?.(d)||select(d);
   ripple(x,y); ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera); const p=under(x,y).clone(); if(p.y<floor+.2) p.y=floor+1.5; callFish(p.clamp(V(-halfAt(p.z)*.85,floor+.6,Z0+1),V(halfAt(p.z)*.85,top-.8,Z1-1))); }
 const touch=new Map(); let pinch=0, mid=null;
@@ -1110,10 +1170,11 @@ const NAMES='Biscuit Marmalade Pip Noodle Waffles Clementine Bubbles Olive Puddi
 const MAXF=14, MAXT=10, MAXD=20, SKEY='fishtank-save'; let save, fresh=false, uid=1;
 const nid=()=>Date.now().toString(36)+(uid++).toString(36), clone=o=>JSON.parse(JSON.stringify(o));
 const newName=()=>pick(NAMES.filter(n=>!save.fish.some(f=>f.name==n)).concat(save.fish.length>=NAMES.length?NAMES:[]));
-function starter(){ save={v:1,at:0,pearls:120,free:false,mood:'day',sound:false,vol:50,music:false,tune:'tide',mvol:45,nap:0,extras:{},fish:[],decor:[]}; for(const k of ['goldfish','puffer','angelfish','catfish','tetra','tetra','tetra','tetra','tetra']) save.fish.push({id:nid(),kind:k,pal:0,name:newName(),on:true}); return save; }
+function starter(){ save={bonds:{},pals:[],v:1,at:0,pearls:120,free:false,mood:'day',sound:false,vol:50,music:false,tune:'tide',mvol:45,nap:0,extras:{},fish:[],decor:[]}; for(const k of ['goldfish','puffer','angelfish','catfish','tetra','tetra','tetra','tetra','tetra']) save.fish.push({id:nid(),kind:k,pal:0,name:newName(),on:true}); return save; }
 function tidy(o){ // accept only what we understand
   if(!o||o.v!==1||!Array.isArray(o.fish)||!Array.isArray(o.decor)) return null; const num=(x,a,b,d)=>Number.isFinite(x)?clamp(x,a,b):d; let f=0,t=0,q=0;
-  return {v:1,at:num(o.at,0,1e15,0),pearls:Math.round(num(o.pearls,0,99999,120)),free:!!o.free,mood:Object.hasOwn(MOODS,o.mood)?o.mood:'day',sound:!!o.sound,vol:num(o.vol,0,100,50),music:!!o.music,tune:Object.hasOwn(TUNES,o.tune)?o.tune:'tide',mvol:num(o.mvol,0,100,45),nap:[15,30,60].includes(o.nap)?o.nap:0,extras:Object.fromEntries(Object.entries(o.extras||{}).filter(([k])=>Object.hasOwn(EXTRA,k)).map(([k,v])=>[k,!!v])),
+  const ids=new Set(o.fish.map(x=>String(x?.id))), pair=k=>{ const [a,b,c]=k.split('|'); return a!=b&&!c&&ids.has(a)&&ids.has(b); };
+  return {bonds:Object.fromEntries(Object.entries(o.bonds&&typeof o.bonds=='object'?o.bonds:{}).filter(([k,v])=>pair(k)&&v>0).slice(0,2000).map(([k,v])=>[k,Math.round(num(v,0,100,0)*10)/10])),pals:(Array.isArray(o.pals)?o.pals:[]).map(String).filter(pair).slice(0,300),v:1,at:num(o.at,0,1e15,0),pearls:Math.round(num(o.pearls,0,99999,120)),free:!!o.free,mood:Object.hasOwn(MOODS,o.mood)?o.mood:'day',sound:!!o.sound,vol:num(o.vol,0,100,50),music:!!o.music,tune:Object.hasOwn(TUNES,o.tune)?o.tune:'tide',mvol:num(o.mvol,0,100,45),nap:[15,30,60].includes(o.nap)?o.nap:0,extras:Object.fromEntries(Object.entries(o.extras||{}).filter(([k])=>Object.hasOwn(EXTRA,k)).map(([k,v])=>[k,!!v])),
     fish:o.fish.filter(x=>x&&Object.hasOwn(FISH,x.kind)).slice(0,200).map(x=>({id:String(x.id),kind:x.kind,pal:num(0|x.pal,0,PAL[x.kind].length-1,0),name:String(x.name??'').slice(0,18),wear:Object.hasOwn(EXTRA,x.wear)&&EXTRA[x.wear].wear?x.wear:'',on:!!x.on&&(x.kind=='tetra'?++t<=MAXT:++f<=MAXF)})),
     decor:o.decor.filter(x=>x&&Object.hasOwn(DECOR,x.kind)).slice(0,200).map(x=>({id:String(x.id),kind:x.kind,fx:num(x.fx,-1,1,0),fz:num(x.fz,0,1,.5),rot:num(x.rot,-7,7,0),on:!!x.on&&++q<=MAXD}))}; }
 function restore(){ let o=null; try{ o=tidy(JSON.parse(localStorage.getItem(SKEY))); }catch(e){} fresh=!o; save=o||starter(); populate(); cloud(); }
@@ -1356,7 +1417,7 @@ function graze(dt){ // food sinks and settles; peckish fish pick a flake each
     k.m.scale.setScalar(Math.min(1,k.rest?Math.max(.01,Math.min(1,(32-k.age)/3)):k.age*3+.01)); if(k.rest&&k.age>32) dropFlake(k); }
   for(const f of all){ f.full=Math.max(0,(f.full||0)-dt/240); f.munch=Math.max(0,(f.munch||0)-dt);
     if(f.flake&&(f.flake.gone||f.flake.by!=f)) f.flake=null;
-    if(f.flake){ const k=f.flake, m=mouthOf(f,tmpV).distanceTo(k.p); f.chase-=dt; if(m<(f.kind=='tetra'?.24:.32)||f.p.distanceTo(k.p)<f.d.L*size*.7){ bite(f,k); eaten(f); } else if(f.chase<0){ (f.skip??=new Set()).add(k); k.by=null; f.flake=null; } }
+    if(f.flake){ const k=f.flake, m=mouthOf(f,tmpV).distanceTo(k.p); f.chase-=dt; if(f.gave>0) f.gave-=dt; if(k.gift==f){ tmp.copy(mouthOf(f,tmpV)); k.p.lerp(tmp,1-Math.exp(-.8*dt)); } else if(m<.75&&f.kind!='tetra'&&(f.shared??=Math.random()<.75)&&share(f,k)){ f.shared=undefined; continue; } if(m<(f.kind=='tetra'?.24:.32)||f.p.distanceTo(k.p)<f.d.L*size*.7){ if(k.gift==f) love(f,2); f.shared=undefined; bite(f,k); eaten(f); } else if(f.chase<0){ (f.skip??=new Set()).add(k); k.by=null; f.flake=null; } }
     if(f.flake||!flakes.length||f.full>=1||f.rail||f.nap||(f.notice-=dt)>0) continue; let best=null,bd=1e9; const l=lim(f);
     for(const k of flakes){ if(k.by||f.skip?.has(k)||k.p.y<l.lo-.58||k.p.y>l.hi+.5) continue; const q=f.p.distanceTo(k.p); if(q<bd) bd=q,best=k; }
     if(best){ if(f.kind!='tetra') begin(f,'eat'); f.flake=best; best.by=f; f.chase=5+bd/(f.speed*pace)*1.5; } else if(f.state=='eat') begin(f,'wander'); }
@@ -1454,8 +1515,8 @@ function good(kind){ const F=FISH[kind], E=EXTRA[kind], c=el('div','good'), n=ti
 const lone=k=>{ if(GARLAND[k]) for(const o in save.extras) if(o!=k&&GARLAND[o]) save.extras[o]=false; };
 const flip=k=>{ save.extras[k]=!save.extras[k]; if(save.extras[k]) lone(k); keep(); refresh(); };
 function line(rec,isF){ const r=el('div','row'+(rec.on?'':' off')), m=el('div'), a=el('div'); r.append(picture(rec.kind,isF?rec.pal:0),m,a); const btn=(t,k,fn,l)=>{ const b=el('button','btn',t); b.dataset.k=k+rec.id; b.setAttribute('aria-label',l); b.onclick=fn; a.append(b); return b; };
-  if(isF){ const i=el('input'); i.value=rec.name; i.maxLength=18; i.setAttribute('aria-label','Name'); i.onchange=()=>{ rec.name=i.value.trim()||newName(); i.value=rec.name; keep(); }; i.onkeydown=e=>{ if(e.key=='Enter') i.blur(); }; m.append(i,el('small','',PAL[rec.kind][rec.pal].n+' '+FISH[rec.kind][0])); const closet=Object.keys(save.extras).filter(k=>EXTRA[k].wear); if(closet.length){ const w=el('select'); w.dataset.k='w'+rec.id; w.setAttribute('aria-label','What '+rec.name+' wears'); for(const [v,t] of [['','No hat'],...closet.map(k=>[k,EXTRA[k].name])]){ const o=el('option','',t); o.value=v; o.selected=v==(rec.wear||''); w.append(o); } w.onchange=()=>{ rec.wear=w.value; const f=all.find(f=>f.rec==rec); if(f) dress(f,rec.wear); keep(); }; m.append(w); }
-    if(rec.on) btn('Take out','x',()=>{ leave(all.find(f=>f.rec==rec)); rec.on=false; keep(); refresh(); },'Take '+rec.name+' out'); else { const b=btn('Put in','x',()=>{ rec.on=true; join(rec); keep(); refresh(); },'Put '+rec.name+' in the tank'); b.disabled=full(rec.kind); } }
+  if(isF){ const i=el('input'); i.value=rec.name; i.maxLength=18; i.setAttribute('aria-label','Name'); i.onchange=()=>{ rec.name=i.value.trim()||newName(); i.value=rec.name; keep(); }; i.onkeydown=e=>{ if(e.key=='Enter') i.blur(); }; m.append(i,el('small','',PAL[rec.kind][rec.pal].n+' '+FISH[rec.kind][0])); { const b=rec.on?bondLine(rec):''; if(b){ const q=el('small','bond',b); m.append(q); } } const closet=Object.keys(save.extras).filter(k=>EXTRA[k].wear); if(closet.length){ const w=el('select'); w.dataset.k='w'+rec.id; w.setAttribute('aria-label','What '+rec.name+' wears'); for(const [v,t] of [['','No hat'],...closet.map(k=>[k,EXTRA[k].name])]){ const o=el('option','',t); o.value=v; o.selected=v==(rec.wear||''); w.append(o); } w.onchange=()=>{ rec.wear=w.value; const f=all.find(f=>f.rec==rec); if(f) dress(f,rec.wear); keep(); }; m.append(w); }
+    if(rec.on) btn('Take out','x',()=>{ leave(all.find(f=>f.rec==rec)); rec.on=false; keep(); refresh(); },'Take '+rec.name+' out'); else { const b=btn('Put in','x',()=>{ rec.on=true; const f=join(rec); keep(); matchUp(); const g=friendOf(f); if(g){ say(g.rec.name+' is so happy that '+rec.name+' is back!'); love(g,3); if(idle2(g)){ begin(g,'visit'); g.pal=f; g.t=14; } } refresh(); },'Put '+rec.name+' in the tank'); b.disabled=full(rec.kind); } }
   else { m.append(el('b','',DECOR[rec.kind].name),el('small','',rec.on?'On the sand':'In storage')); if(rec.on){ btn('Move','m',()=>select(decors.find(d=>d.rec==rec)),'Move '+DECOR[rec.kind].name); btn('Put away','x',()=>stow(rec),'Put away '+DECOR[rec.kind].name); } else btn('Place','x',()=>place(rec),'Place '+DECOR[rec.kind].name); }
   return r; }
 function refresh(){ if(!tab||$('#panel').hidden) return; const B=$('#body'), y=B.scrollTop, k=document.activeElement?.dataset?.k; B.replaceChildren(); purse();
@@ -1492,7 +1553,7 @@ function frame(real){
   const dt=real*(calm<1?.45:1), t=G.uTime.value+=dt;
   for(const d of decors){ d.pop=Math.min(1,d.pop+real*2); const e=1+Math.sin(d.pop*Math.PI)*.12*(1-d.pop); d.g.scale.setScalar(unit()*Math.max(.01,ease(d.pop))*e); d.def.tick?.(d,dt,t); }
   if((beat=(beat+1)%6)==0){ const d=decors.find(d=>!solids[d.rec.kind]); if(d) solid(d.rec.kind); }
-  light(real); farLife(dt); extras(real); graze(dt); live(dt); chew(dt); fizzing(dt); all.forEach((f,i)=>pose(f,i,dt,t));
+  light(real); farLife(dt); extras(real); graze(dt); live(dt); chew(dt); fizzing(dt); beating(dt); friendly(dt); all.forEach((f,i)=>pose(f,i,dt,t));
   if(relaxing&&asleep>27) return; drift(real); const g=1-Math.exp(-(calm<1?60:relaxing?(shot.t<6&&shot.kind=='wide'&&resting<8?.9:2.2):7)*real); look.f.lerp(want.f,g); look.d+=(want.d-look.d)*g; look.x+=(want.x-look.x)*g; look.y+=(want.y-look.y)*g;
   const sway=calm<1?0:Math.sin(t*.07)*.03*Math.min(1,look.d/D); look.x+=sway; camera.position.copy(look.f).addScaledVector(facing(look,tmpV),look.d); look.x-=sway; camera.lookAt(look.f); camera.updateMatrixWorld();
   bg.material.uniforms.uUp.value=(Math.tan(TILT+look.y)-Math.tan(TILT))/(2*TAN); dust.material.uniforms.uSz.value=H*crisp()/TAN; G.uD.value=camera.position.z; G.uPx.value=2*TAN/H*clamp(H/800,.62,1.25)*Math.min(1.35,(6.6/(look.d*2*TAN))**.45);
@@ -1505,7 +1566,7 @@ build(); layout(); try{ localStorage.removeItem('fishtank-zoom'); }catch(e){} ad
 school.p.set(half*.35,floor*.3,.2); school.goal.set(-half*.4,.3,0); school.t=9;
 restore();
 let last=performance.now(); msg.remove(); renderer.setAnimationLoop(n=>{ const gap=n-last, dt=Math.min(.05,Math.max(0,gap/1000)); last=n; keepSmooth(gap); frame(dt); });
-window.__tank={get calm(){return calm},THREE,scene,camera,keepSmooth,crisp,inView,get ratio(){return ratio},HABIT,askHabit,formUp,school,fizz,pose,tap,screen,TUNES,band,composer,music,musicOn,musicOff,nodOff,passers,reefs,pierce,EXTRA,dress,snap,swag,GARLAND,WEATHER,drifts,PICTURE,set time(v){ time=v },aisle:k=>{ aisle=k; showPanel('shop'); },chew,crumbs,drop:dropFlake,flakes,sprinkle,relax,graze,drift,blocked,newShot,get shot(){return shot},get asleep(){return asleep},feedMode,solid,depth,hull,MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
+window.__tank={friendOf,bondOf,matchUp,love,hearts,share,bondLine,graze,friendly,MIME,get calm(){return calm},THREE,scene,camera,keepSmooth,crisp,inView,get ratio(){return ratio},HABIT,askHabit,formUp,school,fizz,pose,tap,screen,TUNES,band,composer,music,musicOn,musicOff,nodOff,passers,reefs,pierce,EXTRA,dress,snap,swag,GARLAND,WEATHER,drifts,PICTURE,set time(v){ time=v },aisle:k=>{ aisle=k; showPanel('shop'); },chew,crumbs,drop:dropFlake,flakes,sprinkle,relax,graze,drift,blocked,newShot,get shot(){return shot},get asleep(){return asleep},feedMode,solid,depth,hull,MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
 </script>
 </body>
 </html>
