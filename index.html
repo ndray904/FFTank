@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas:active{cursor:grabbing}
 .btn{flex:none;padding:4px 18px;border-radius:20px;background:#d9efec;color:var(--ink);font-weight:700}
 .btn:hover{background:#c5e6e2}
@@ -62,6 +62,7 @@ canvas:active{cursor:grabbing}
 #edit strong{padding:0 6px 0 12px;font-size:20px}
 .z{width:44px;padding:0;font-size:24px;line-height:1}
 #purse{position:fixed;top:16px;right:16px;margin:0;background:var(--paper);border-radius:22px;padding:7px 18px;font-weight:800;font-size:20px;line-height:1.5}
+#tip,#toast{pointer-events:none}#toast .btn{pointer-events:auto}
 #tip{position:fixed;top:20px;left:22px;margin:0;max-width:min(330px,calc(100% - 170px));line-height:1.3}
 #bar,#purse,#tip{transition:opacity .8s}
 .away #cam,.away #bar,.away #purse,.away #tip{opacity:0;pointer-events:none}
@@ -1071,19 +1072,24 @@ function pose(f,i,dt,t){
 const cv=$('#c'), ray=new THREE.Raycaster(), plane=new THREE.Plane(V(0,0,1),-.3); let drag=null, idle=0;
 const wake=()=>{ idle=0; document.body.classList.remove('away'); };
 function ripple(x,y){ const r=document.createElement('i'); r.className='rip'; r.style.left=x+'px'; r.style.top=y+'px'; document.body.append(r); setTimeout(()=>r.remove(),1300); }
-function tap(x,y){ if(popPearl(x,y)) return; if(feeding>0){ const p=under(x,y).clone(); if(p.y<floor+2) p.y=floor+2.4; ripple(x,y); feeding=14; return sprinkle(p); } if(chosen){ const d=hitDecor(x,y); if(d!=chosen) select(d); return; } let best=null; for(const f of all){ const q=screen(f.p), px=Math.max(20,f.r*size*perUnit(f.p)*(f.kind=='tetra'?1.2:.85)); if(Math.hypot(q.x-x,q.y-y)<px&&(!best||f.p.z>best.p.z)) best=f; }
-  if(best){ const n=performance.now(), again=n-(best.tapAt||-1e4)<1300; best.tapAt=again?-1e4:n; if(again&&askHabit(best)) return; return hello(best,1); }
-  const d=hitDecor(x,y); if(d) return d.def.tap?.(d)||select(d);
+let lastTap=null;
+// Which fish is here? A finger covers more than a mouse pointer does, so it gets a wider reach; "sure" means it landed on the fish itself.
+function fishAt(x,y,finger){ let best=null, bd=1; for(const f of all){ const q=screen(f.g.position), px=Math.max(20,f.r*size*perUnit(f.g.position)*(f.kind=='tetra'?1.2:.85)), d=Math.hypot(q.x-x,q.y-y), k=d/(px+(finger?20:0)); if(k<bd){ bd=k; best={f,sure:d<px}; } } return best; }
+function tap(x,y,finger,under0){ if(popPearl(x,y)) return; if(feeding>0){ const p=under(x,y).clone(); if(p.y<floor+2) p.y=floor+2.4; ripple(x,y); feeding=14; return sprinkle(p); } if(chosen){ const d=hitDecor(x,y); if(d!=chosen) select(d); return; } const n=performance.now(), t=lastTap; lastTap=null;
+  if(t&&n-t.at<1100&&all.includes(t.f)){ const q=screen(t.f.g.position); if(Math.min(Math.hypot(x-t.x,y-t.y),Math.hypot(x-q.x,y-q.y))<(finger?64:36)&&askHabit(t.f)) return; } // the second tap belongs to the same fish, even if it has moved on
+  const hit=under0||fishAt(x,y,finger), d=hit&&hit.sure?null:hitDecor(x,y);
+  if(hit&&!d){ lastTap={f:hit.f,at:n,x,y}; return hello(hit.f,1); }
+  if(d) return d.def.tap?.(d)||select(d);
   ripple(x,y); ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera); const p=under(x,y).clone(); if(p.y<floor+.2) p.y=floor+1.5; callFish(p.clamp(V(-halfAt(p.z)*.85,floor+.6,Z0+1),V(halfAt(p.z)*.85,top-.8,Z1-1))); }
 const touch=new Map(); let pinch=0, mid=null;
 const spread=()=>{ const [a,b]=[...touch.values()]; return Math.hypot(a.x-b.x,a.y-b.y); };
 cv.oncontextmenu=e=>e.preventDefault();
-cv.onpointerdown=e=>{ wake(); touch.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(touch.size==2){ pinch=Math.max(20,spread()); mid=null; drag=moving=null; return; } if(touch.size>2) return; drag={x:e.clientX,y:e.clientY,m:0,turn:e.button==2||e.shiftKey}; if(chosen&&!drag.turn) grab(e.clientX,e.clientY); cv.setPointerCapture(e.pointerId); };
+cv.onpointerdown=e=>{ wake(); if(e.isPrimary) touch.clear(); touch.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(touch.size==2){ pinch=Math.max(20,spread()); mid=null; drag=moving=null; return; } if(touch.size>2) return; const finger=e.pointerType!='mouse'; drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,finger,slack:finger?16:6,turn:e.button==2||e.shiftKey,fish:fishAt(e.clientX,e.clientY,finger)}; if(chosen&&!drag.turn) grab(e.clientX,e.clientY); cv.setPointerCapture(e.pointerId); };
 cv.onpointermove=e=>{ wake(); mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=1; if(touch.has(e.pointerId)) touch.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(touch.size==2){ mouse.on=0; const d=Math.max(20,spread()); const [m,n]=[...touch.values()], mx=(m.x+n.x)/2, my=(m.y+n.y)/2; const an=Math.atan2(n.y-m.y,n.x-m.x); if(mid){ const tw=Math.atan2(Math.sin(an-mid.a),Math.cos(an-mid.a)); orbit(tw*200,(my-mid.y)*1.1); } held=null; zoomAt(mx,my,pinch/d); mid={x:mx,y:my,a:an}; pinch=d; return; } if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.m+=Math.abs(dx)+Math.abs(dy);
-  if(moving){ if(drag.m>5) haul(e.clientX,e.clientY); return; }
-  if(drag.m>8) drag.turn?orbit(dx,dy):pan(dx,dy); };
-cv.onpointerup=e=>{ touch.delete(e.pointerId); if(drag&&drag.m<=8&&!drag.turn) tap(e.clientX,e.clientY); drag=null; moving=null; if(e.pointerType!='mouse') mouse.on=0; };
+  if(touch.size==2){ mouse.on=0; const d=Math.max(20,spread()); const [m,n]=[...touch.values()], mx=(m.x+n.x)/2, my=(m.y+n.y)/2; const an=Math.atan2(n.y-m.y,n.x-m.x); if(mid){ const tw=Math.atan2(Math.sin(an-mid.a),Math.cos(an-mid.a)); orbit(tw*200,(my-mid.y)*1.1); } held=null; zoomAt(mx,my,pinch/d); mid={x:mx,y:my,a:an}; pinch=d; return; } if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(!drag.far){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<drag.slack) return; drag.far=true; drag.x=e.clientX; drag.y=e.clientY; if(!moving) return; } drag.x=e.clientX; drag.y=e.clientY; // small wobbles are still a tap
+  if(moving){ haul(e.clientX,e.clientY); return; }
+  drag.turn?orbit(dx,dy):pan(dx,dy); };
+cv.onpointerup=e=>{ touch.delete(e.pointerId); if(drag&&!drag.far&&!drag.turn) tap(drag.x0,drag.y0,drag.finger,drag.fish); drag=null; moving=null; if(e.pointerType!='mouse') mouse.on=0; };
 cv.onpointercancel=e=>{ touch.delete(e.pointerId); drag=moving=null; };
 cv.addEventListener('wheel',e=>{ e.preventDefault(); wake(); const px=e.deltaY*(e.deltaMode==1?30:1); zoomAt(e.clientX,e.clientY,Math.exp(clamp(px,-150,150)*(e.ctrlKey?.01:.0016))); },{passive:false});
 const step=k=>{ wake(); if(chosen){ const q=screen(tmp.copy(chosen.g.position).setY(floor+chosen.def.box[1]/2)); zoomAt(q.x,q.y,k); } else zoomAt(W/2,H/2,k); }; $('#tilt').onclick=()=>{ wake(); held=null; want.y=want.y>.3?0:.62; before=want.y; settle(); }; $('#in').onclick=()=>step(.75); $('#out').onclick=()=>step(1/.75); cv.onpointerleave=()=>mouse.on=0;
