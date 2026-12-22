@@ -17,6 +17,7 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 - **Light moods**: day, sunset, night, or by the clock
 - **Water sounds and soft music**, all generated live in the browser
 - **Relax mode**, with a slow wandering camera and a sleep timer
+- **Lively or gentle motion**: follows your device, or choose under Mood
 - **Stays smooth**: picture sharpness adjusts itself to your device, or choose Sharpest or Fastest under Mood
 - **An open sea** beyond the tank, with passing shoals, a whale and a hidden temple
 

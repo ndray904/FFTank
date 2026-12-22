@@ -14,7 +14,7 @@ body{margin:0;background:var(--water);color:var(--ink);font:500 17px/1.45 Grands
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gentle *,.gentle *::before,.gentle *::after{animation:none!important;transition:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas:active{cursor:grabbing}
 .btn{flex:none;padding:4px 18px;border-radius:20px;background:#d9efec;color:var(--ink);font-weight:700}
@@ -112,8 +112,9 @@ canvas:active{cursor:grabbing}
 .rip{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:5px solid #fff;pointer-events:none;animation:rip 1.2s ease-out both}
 @keyframes rip{from{transform:scale(.1);opacity:.9}to{transform:scale(1);opacity:0}}
 #msg{position:fixed;inset:40% 24px auto;text-align:center}
-#mood #pich{margin-top:16px}
+#mood #moth,#mood #pich{margin-top:16px}
 #mood .tunes:last-child{margin-bottom:0}
+.btn{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ canvas:active{cursor:grabbing}
 <div id="bar"><button class="btn hot" id="shop">Shop</button><button class="btn" id="mine">My Tank</button><button class="btn" id="feed" aria-pressed="false">Feed</button><button class="btn" id="moodbtn" aria-expanded="false" aria-controls="mood">Mood</button><button class="btn" id="relax">Relax</button></div>
 <div id="mist"></div><div id="dim"></div>
 <div id="calm" hidden><button id="leave" aria-label="Stop relaxing"></button><p></p><button class="btn" id="wide">Full screen</button></div>
-<section id="mood" aria-label="Mood" hidden><h2>Light</h2><div class="picks" role="group" aria-label="Light"><button class="btn" data-mood="day"><i style="background:linear-gradient(#a8ebe3,#4db8c4)"></i>Day</button><button class="btn" data-mood="sunset"><i style="background:linear-gradient(#ffcc99,#b8809e)"></i>Sunset</button><button class="btn" data-mood="night"><i style="background:linear-gradient(#335499,#162b5c)"></i>Night</button><button class="btn" data-mood="clock"><i style="background:linear-gradient(90deg,#8fdedd 50%,#1c3468 50%)"></i>By the clock</button></div><h2>Water sounds</h2><div class="snd"><button class="btn" id="snd" aria-pressed="false">Sound off</button><input id="vol" type="range" min="0" max="100" value="50" aria-label="Water volume"></div><h2>Soft music</h2><div class="snd"><button class="btn" id="mus" aria-pressed="false">Music off</button><input id="mvol" type="range" min="0" max="100" value="45" aria-label="Music volume"></div><div class="tunes" role="group" aria-label="Tune"><button class="btn" data-tune="tide">Gentle Tide</button><button class="btn" data-tune="drift">Deep Drift</button><button class="btn" data-tune="lullaby">Moonlit Lullaby</button></div><h2 id="naph">Sleep timer for Relax mode</h2><div class="naps" role="group" aria-labelledby="naph"><button class="btn" data-nap="0">Off</button><button class="btn" data-nap="15">15 min</button><button class="btn" data-nap="30">30 min</button><button class="btn" data-nap="60">1 hour</button></div><h2 id="pich">Picture</h2><div class="tunes" role="group" aria-labelledby="pich"><button class="btn" data-pic="auto">Automatic</button><button class="btn" data-pic="sharp">Sharpest</button><button class="btn" data-pic="fast">Fastest</button></div></section>
+<section id="mood" aria-label="Mood" hidden><h2>Light</h2><div class="picks" role="group" aria-label="Light"><button class="btn" data-mood="day"><i style="background:linear-gradient(#a8ebe3,#4db8c4)"></i>Day</button><button class="btn" data-mood="sunset"><i style="background:linear-gradient(#ffcc99,#b8809e)"></i>Sunset</button><button class="btn" data-mood="night"><i style="background:linear-gradient(#335499,#162b5c)"></i>Night</button><button class="btn" data-mood="clock"><i style="background:linear-gradient(90deg,#8fdedd 50%,#1c3468 50%)"></i>By the clock</button></div><h2>Water sounds</h2><div class="snd"><button class="btn" id="snd" aria-pressed="false">Sound off</button><input id="vol" type="range" min="0" max="100" value="50" aria-label="Water volume"></div><h2>Soft music</h2><div class="snd"><button class="btn" id="mus" aria-pressed="false">Music off</button><input id="mvol" type="range" min="0" max="100" value="45" aria-label="Music volume"></div><div class="tunes" role="group" aria-label="Tune"><button class="btn" data-tune="tide">Gentle Tide</button><button class="btn" data-tune="drift">Deep Drift</button><button class="btn" data-tune="lullaby">Moonlit Lullaby</button></div><h2 id="naph">Sleep timer for Relax mode</h2><div class="naps" role="group" aria-labelledby="naph"><button class="btn" data-nap="0">Off</button><button class="btn" data-nap="15">15 min</button><button class="btn" data-nap="30">30 min</button><button class="btn" data-nap="60">1 hour</button></div><h2 id="moth">Motion</h2><div class="tunes" role="group" aria-labelledby="moth"><button class="btn" data-motion="auto">Like my device</button><button class="btn" data-motion="full">Lively</button><button class="btn" data-motion="gentle">Gentle</button></div><h2 id="pich">Picture</h2><div class="tunes" role="group" aria-labelledby="pich"><button class="btn" data-pic="auto">Automatic</button><button class="btn" data-pic="sharp">Sharpest</button><button class="btn" data-pic="fast">Fastest</button></div></section>
 <div id="cam" role="group" aria-label="View"><button class="btn z" id="tilt" aria-pressed="false" aria-label="Look from above" title="Look from above"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 17 12 12l9.5 5-9.5 5z"/><path d="M12 1.5v7M8.8 5.8 12 9l3.2-3.2"/></svg></button><button class="btn z" id="in" aria-label="Zoom in" title="Zoom in">+</button><button class="btn z" id="out" aria-label="Zoom out" title="Zoom out">−</button></div>
 <div id="edit" role="group" aria-label="Move decoration" hidden><strong></strong><button class="btn z" id="tl" aria-label="Turn left" title="Turn left">↺</button><button class="btn z" id="tr" aria-label="Turn right" title="Turn right">↻</button><button class="btn" id="store">Put away</button><button class="btn hot" id="done">Done</button></div>
 <div id="toast" role="status" hidden><span></span><button class="btn">Undo</button></div>
@@ -142,7 +143,12 @@ try{ renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true}); }catch(e
 // Colours are authored directly in screen space, so skip colour conversion.
 THREE.ColorManagement.enabled=false;
 renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches?.25:1;
+/* motion: 1 is lively, .25 is gentle. Follows the device unless the person chooses, and that choice stays on this device. */
+let calm=1, motion0='auto'; try{ motion0=localStorage.getItem('fishtank-motion')||'auto'; }catch(e){} if(!['auto','full','gentle'].includes(motion0)) motion0='auto';
+const lessMotion=matchMedia('(prefers-reduced-motion:reduce)'), twinkle={value:1};
+function setMotion(){ calm=motion0=='gentle'||motion0=='auto'&&lessMotion.matches?.25:1; twinkle.value=calm<1?0:1; document.documentElement.classList.toggle('gentle',calm<1); for(const b of document.querySelectorAll('[data-motion]')) b.setAttribute('aria-pressed',b.dataset.motion==motion0); }
+for(const b of document.querySelectorAll('[data-motion]')) b.onclick=()=>{ motion0=b.dataset.motion; try{ localStorage.setItem('fishtank-motion',motion0); }catch(e){} setMotion(); };
+lessMotion.addEventListener?.('change',setMotion); setMotion();
 const V=(x,y,z=0)=>new THREE.Vector3(x,y,z), C=h=>new THREE.Color(h);
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,1,1,400);
 
@@ -1017,11 +1023,11 @@ const habitNow=f=>{ const h=HABIT[f.kind]; return typeof h.say=='function'?h.say
 function habitStart(f){ const h=HABIT[f.kind], l=lim(f), right=Math.cos(f.yaw)>0; f.t=30; if(h.roam){ roam(f); f.act={t:0,len:rnd(...h.len)}; f.t=f.act.len+1; f.want=f.speed*(h.rush||1); return tellHabit(f); }
   const lift=h.lift||0, x=halfAt(0)*.8; f.goal.set(clamp(f.p.x+rnd(-2.5,2.5),-x,x),lerp(l.lo,l.hi,rnd(...h.spot))+lift,clamp(f.p.z+rnd(-1.5,2.5),Z0+2,Z1-1.5)); if(h.spot[1]>.1) open(f.goal,h.room); else { const y=f.goal.y; for(let i=0;i<5;i++){ open(f.goal,h.room); f.goal.y=y; } } f.goal.y-=lift; inside(f,f.goal); clear(f,f.goal); f.want=f.speed*1.25; f.face=h.face!==undefined?(right?h.face:-Math.PI-h.face):right?-.55:-2.6; }
 function tellHabit(f){ if(f.tell){ f.tell=false; say(f.rec.name+' '+habitNow(f)+'.'); } }
-function habitStep(f,dt){ const h=HABIT[f.kind]; if(!f.act){  f.p.y+=clamp(f.goal.y-f.p.y,-1,1)*(f.tell?1.5:.8)*dt*Math.min(1,f.dist);  if(f.dist<.4&&f.spd<.45){ if(h.spot[1]<.1&&f.p.y>floor+f.low*size+.9||f.goal.y<f.p.y-.5) return; f.act={t:0,len:rnd(...h.len)}; f.t=f.act.len+1; f.drip=0; f.goal.copy(f.p); if(h.wide) f.r=KIND[f.kind].r*h.wide; tellHabit(f); } return; }
+function habitStep(f,dt){ const h=HABIT[f.kind]; if(!f.act){  f.p.y+=clamp(f.goal.y-f.p.y,-1,1)*(f.tell?1.5:.8)*dt*Math.min(1,f.dist);  const late=Math.max(0,26-f.t); if(f.tell&&late>5){ const T0=f.p; habitStart(f); f.goal.x=clamp(T0.x+rnd(-5,5),-halfAt(0)*.7,halfAt(0)*.7); if(h.spot[1]<.1) open(f.goal,h.room).y=floor+f.low*size; inside(f,f.goal); return; } if(f.dist<.4+late*.22&&f.spd<.45+late*.2){ if(h.spot[1]<.1&&f.p.y>floor+f.low*size+.9||f.goal.y<f.p.y-.5) return; f.act={t:0,len:rnd(...h.len)}; f.t=f.act.len+1; f.drip=0; f.goal.copy(f.p); if(h.wide) f.r=KIND[f.kind].r*h.wide; tellHabit(f); } return; }
   f.act.t+=dt; if(h.roam&&f.dist<.6) roam(f); if(f.act.t>=f.act.len) f.t=-1; }
 function habitEnd(f){ f.act=null; f.r=KIND[f.kind].r; }
 function askHabit(f){ if(f.kind=='tetra'){ if(shoal.length<3||school.form||school.path) return false; formUp(); say('The tetras are making '+(shoal.length>6?'a heart':'a ring')+'.'); return true; }
-  const h=HABIT[f.kind]; if(!h||!habitFits(f,h)||f.act) return false; if(f.rail||f.out||f.state=='eat'){ say(f.rec.name+' is busy just now. Try again in a moment.'); return true; } begin(f,'habit'); if(f.state=='habit'&&!f.act) f.want=f.speed*1.8; f.tell=true; if(f.act) tellHabit(f); return true; }
+  const h=HABIT[f.kind]; if(!h||f.act) return false; if(f.rail||f.out||f.state=='eat'){ say(f.rec.name+' is busy just now. Try again in a moment.'); return true; } begin(f,'habit'); if(f.state=='habit'&&!f.act) f.want=f.speed*1.8; f.tell=true; if(f.act) tellHabit(f); else { say(f.rec.name+' is finding a good spot.'); hello(f,1); } return true; }
 function habitPose(P,f,t,dt){ const h=HABIT[f.kind]; if(!h) return; const a=f.act; if(a) f.hu=a.t; f.hk=damp(f.hk||0,a&&a.t<a.len-.6?1:0,a?4:6,dt); if(f.hk>.004||a){ f.hOn=true; h.pose(P,f.hk,f.hu||0,f,t,dt); P.k=f.hk; } else if(f.hOn){ f.hOn=false; f.hk=0; h.rest?.(f); } }
 // the tetras draw a shape together: a heart if there are enough of them, otherwise a slowly turning ring
 function formUp(){ const s=school; s.path=null; s.pause=0; s.form={t:0,on:false}; s.goal.set(clamp(s.p.x+rnd(-3,3),-halfAt(0)*.6,halfAt(0)*.6),clamp(s.p.y+rnd(-1.5,1.5),lerp(floor,top,.48),lerp(floor,top,.72)),clamp(s.p.z+rnd(-2,2),-4,1)); open(s.goal,2.6); s.t=30; }
@@ -1033,7 +1039,7 @@ function formAt(i,n,t,out){ if(n>6){ const L=heartLine.at(-1)[2]*i/n, p=heartLin
 const mouse={x:0,y:0,on:0}, tmp=V(0,0), tq=new THREE.Quaternion(), shadeOf=[];
 const screen=p=>{ tmp.copy(p).project(camera); return {x:(tmp.x+1)/2*W,y:(1-tmp.y)/2*H}; };
 function pose(f,i,dt,t){
-  const g=f.g, s=f.seed, go=f.spd/f.speed, cat=f.kind=='catfish'; f.trick+=dt/(f.kind=='puffer'?2.6:1.7);
+  const g=f.g, s=f.seed, go=f.spd/f.speed, cat=f.kind=='catfish'; f.trick+=dt/(f.kind=='puffer'?2.6:1.7)*(calm<1?1.8:1);
   const T=Math.min(1,f.trick), bump=T<1?Math.sin(Math.PI*T):0;
   f.F.uPh.value-=dt*f.d.speed*(.38+.85*go+Math.abs(f.yawV)*.35+bump*1.2);
   f.F.uAmp.value=damp(f.F.uAmp.value,f.d.amp*(.42+.6*Math.min(1.3,go)),3,dt);
@@ -1041,7 +1047,10 @@ function pose(f,i,dt,t){
   f.vp??=f.p.clone(); if(f.vp.distanceTo(f.p)>1.5) f.vp.copy(f.p); else f.vp.lerp(f.p,1-Math.exp(-14*dt)); g.position.copy(f.vp); g.position.y+=Math.sin(t*.9+s*2)*(cat||f.nap?.012:.05);
   let yaw=f.yaw+Math.sin(f.F.uPh.value)*.03*(.5+go), nose=f.pitch, roll=0, sc=size*(f.pop=Math.min(1,f.pop+dt*1.6),f.pop<1?Math.max(.01,1-Math.cos(f.pop*Math.PI*1.5)*(1-f.pop)*1.0-(1-f.pop)**3):1);
   if(f.nose&&f.dist<.35) nose+=Math.sin(t*3.2)*.05;
+  if(T<1&&calm<1){ g.position.y+=bump*.24; nose+=Math.sin(T*Math.PI*2)*.17; sc*=1+.09*bump; } // the gentle hello: a little nod and a bounce
   if(T<1&&calm==1){ const e=ease(T);
+    if(f.kind=='crab'){ g.position.y+=Math.abs(Math.sin(T*Math.PI*3))*.26; roll+=Math.sin(T*Math.PI*6)*.16*(1-T); }
+    if(f.kind=='octopus'){ g.position.y+=bump*.45; yaw+=Math.sin(T*Math.PI*4)*.5*(1-T); sc*=1+.12*bump; }
     if(['goldfish','gramma','penguin','duckling'].includes(f.kind)){ roll=e*Math.PI*2; g.position.y+=bump*.2; }
     if(f.kind=='puffer'){ const p=T<.22?ease(T/.22):T<.62?1:1-ease((T-.62)/.38); sc*=1+.24*p; f.nubs.scale.setScalar(1+.05*p); nose+=Math.sin(T*30)*.03*p; }
     if(['angelfish','betta','turtle','narwhal','axolotl','dolphin','otter'].includes(f.kind)){ yaw+=e*Math.PI*2; g.position.y+=bump*.12; }
@@ -1055,7 +1064,7 @@ function pose(f,i,dt,t){
   if(f.flaps) for(const q of f.flaps) q.q.rotation.x=q.z*(q.amp*Math.sin(f.F.uPh.value+q.ph)*(.45+.55*Math.min(1,go))+.08);
   g.rotation.set(0,yaw,0); g.rotateZ(nose); g.rotateX(roll-f.yawV*.09); const nom=f.munch>0?f.munch/f.munch0:0, puff=nom*(1-Math.min(1,f.gape*1.6)); g.scale.set(sc*(1-.05*puff),sc*(1+.05*puff),sc*(1+.11*puff));
   for(const p of f.pecs) p.q.rotation.set(p.z*.25,p.z*(.66+.34*Math.sin(t*(2.6+2.4*(1-Math.min(1,go)))+s+bump*T*18)),0);
-  P.after?.();
+  P.after?.(); if(f.kind=='crab'&&T<1) for(const q of f.sway) if(q.slow) q.h.rotation.z+=.75*bump;
   f.whisk?.forEach((w,j)=>w.rotation.set(Math.sin(t*1.1+j)*.10,Math.sin(t*.9+j*1.7)*.10,0));
   f.blink-=dt; if(f.blink<-.24) f.blink=1.8+Math.random()*4;
   const b=f.blink<0?Math.sin(Math.PI*Math.min(1,-f.blink/.24)):0, open=-1.62, base=lerp(cat?lerp(-.42,-1.25,night):open,cat?.35:.15,f.sleep), lid=Math.max(lerp(base,open,Math.min(1,bump*1.6)),P.lid===null?open:lerp(open,P.lid,P.k),lerp(open,.15,f.yawn),f.munch>0?lerp(open,-.5,Math.min(1,f.munch/f.munch0*2.2)):open);
@@ -1211,7 +1220,7 @@ const flurry=(()=>{ const n=320, g=new THREE.BufferGeometry(), a=new Float32Arra
     fragmentShader:`uniform float uNight,uDusk; varying float a,r; void main(){ vec2 q=(gl_PointCoord-.5)*2.; q=mat2(cos(r),-sin(r),sin(r),cos(r))*q; float d=length(q), an=atan(q.y,q.x), arm=abs(sin(an*3.)); float k=max(smoothstep(.34,.26,d),smoothstep(1.,.92,d)*smoothstep(.30,.12,arm*d*1.6)); if(k*a<.01) discard; gl_FragColor=vec4(mix(mix(vec3(1.),vec3(1.,.92,.86),uDusk),vec3(.72,.82,1.),uNight),k*a); }`})); m.frustumCulled=false; m.renderOrder=4; m.visible=false; scene.add(m); return m; })();
 const BULBS=[['#ff7b7b','#ffa08e'],['#ffd05a','#ffeb9a'],['#7fd68f','#b0f7b4'],['#7fb6ff','#b2d8ff'],['#ff9fd0','#ffc6e8']];
 function glowFor(list,big=1.05){ const n=list.length, g=new THREE.BufferGeometry(), a=[], c=[], s=[]; list.forEach(([x,y,z,col],i)=>{ a.push(x,y,z+.12); c.push(...C(col).toArray()); s.push(i*1.7%6.283); }); g.setAttribute('position',new THREE.Float32BufferAttribute(a,3)); g.setAttribute('hue',new THREE.Float32BufferAttribute(c,3)); g.setAttribute('s',new THREE.Float32BufferAttribute(s,1));
-  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...G,uSz:dust.material.uniforms.uSz,uTw:{value:calm<1?0:1}},vertexShader:`attribute vec3 hue; attribute float s; uniform float uTime,uSz,uTw; varying vec3 h; varying float a; void main(){ h=hue; a=.72+uTw*(.28*sin(uTime*1.7+s)*sin(uTime*.53+s*3.)); vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min(220.,uSz*${big.toFixed(2)}/-mv.z); }`,
+  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...G,uSz:dust.material.uniforms.uSz,uTw:twinkle},vertexShader:`attribute vec3 hue; attribute float s; uniform float uTime,uSz,uTw; varying vec3 h; varying float a; void main(){ h=hue; a=.72+uTw*(.28*sin(uTime*1.7+s)*sin(uTime*.53+s*3.)); vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min(220.,uSz*${big.toFixed(2)}/-mv.z); }`,
     fragmentShader:`uniform float uNight,uDusk; varying vec3 h; varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard; float k=pow(1.-d,2.4)*.95+.16*smoothstep(.62,.56,d); gl_FragColor=vec4(h*k*a*mix(mix(.16,.42,uDusk),1.,uNight),1.); }`})); m.frustumCulled=false; m.renderOrder=6; return m; }
 /* ---------- drifting things: each season has its own ---------- */
 const WEATHER={ // n: how many; fall: speed; turn: tumbling; paint: shape and colour inside a unit circle (q), with s different for each
@@ -1496,7 +1505,7 @@ build(); layout(); try{ localStorage.removeItem('fishtank-zoom'); }catch(e){} ad
 school.p.set(half*.35,floor*.3,.2); school.goal.set(-half*.4,.3,0); school.t=9;
 restore();
 let last=performance.now(); msg.remove(); renderer.setAnimationLoop(n=>{ const gap=n-last, dt=Math.min(.05,Math.max(0,gap/1000)); last=n; keepSmooth(gap); frame(dt); });
-window.__tank={THREE,scene,camera,keepSmooth,crisp,inView,get ratio(){return ratio},HABIT,askHabit,formUp,school,fizz,pose,tap,screen,TUNES,band,composer,music,musicOn,musicOff,nodOff,passers,reefs,pierce,EXTRA,dress,snap,swag,GARLAND,WEATHER,drifts,PICTURE,set time(v){ time=v },aisle:k=>{ aisle=k; showPanel('shop'); },chew,crumbs,drop:dropFlake,flakes,sprinkle,relax,graze,drift,blocked,newShot,get shot(){return shot},get asleep(){return asleep},feedMode,solid,depth,hull,MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
+window.__tank={get calm(){return calm},THREE,scene,camera,keepSmooth,crisp,inView,get ratio(){return ratio},HABIT,askHabit,formUp,school,fizz,pose,tap,screen,TUNES,band,composer,music,musicOn,musicOff,nodOff,passers,reefs,pierce,EXTRA,dress,snap,swag,GARLAND,WEATHER,drifts,PICTURE,set time(v){ time=v },aisle:k=>{ aisle=k; showPanel('shop'); },chew,crumbs,drop:dropFlake,flakes,sprinkle,relax,graze,drift,blocked,newShot,get shot(){return shot},get asleep(){return asleep},feedMode,solid,depth,hull,MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
 </script>
 </body>
 </html>
