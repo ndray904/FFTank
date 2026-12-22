@@ -1,3 +1,5 @@
+<p align="center"><img src="extras/logo.svg" alt="Friendly Fish Tank" width="560"></p>
+
 # Friendly Fish Tank
 
 A cozy virtual aquarium that runs in the browser. Soft, toon-shaded cartoon fish swim by themselves in a 3D reef, each with its own personality, and play with the decorations you place for them. There's nothing to win and nobody goes hungry: it's made for relaxing.
@@ -13,6 +15,7 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 - **Friendships** that grow from time spent together: best friends stroll, nap side by side, share food and copy each other's habits
 - **36 decorations** that fish swim through, nap on, hide in and explore
 - **Four seasonal sets** for spring, summer, fall and winter, each with decorations, two new friends, things to wear, drifting petals, fireflies, leaves or snow, and a garland to hang
+- **A title screen** where the best friends from your own tank welcome you in
 - **Shop and My Tank**, paid for with pearls from drifting bubbles, or set everything to free
 - **Feeding**, with fish that open wide, gulp and chew
 - **Light moods**: day, sunset, night, or by the clock
