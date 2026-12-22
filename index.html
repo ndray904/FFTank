@@ -204,7 +204,7 @@ tetra:`vec3 c=mix(vec3(1.,.93,.88),uCol,smoothstep(.02,.03,p.y));
 };
 const frag=kind=>/*glsl*/`
 uniform vec3 uCol,uCol2,uCol3,uCheek; uniform float uRays,uCheekR,uGloss,uD,uS;
-varying vec3 vN,vP,vV,vW; varying vec2 vUv; uniform vec4 uGlow; uniform float uPale; float shine=0.;
+varying vec3 vN,vP,vV,vW; varying vec2 vUv; uniform vec4 uGlow; uniform float uPale,uLit; float shine=0.;
 ${grade}
 vec3 pat(vec3 p){ ${patterns[kind]} }
 void main(){
@@ -225,13 +225,13 @@ void main(){
   c=mix(c,vec3(.36,.77,.80),clamp((-vV.z-uD-1.5)/(uS*1.9),0.,.6)*FOG);
   float own=max(uGlow.a,shine); vec3 lit=grade(c,vW); lit=mix(lit,max(lit,c*vec3(.70,.64,.86)+vec3(.01,.04,.11)),uPale*uNight);
   #ifndef OUTLINE
-    lit+=vec3(.10,.16,.26)*rim*uNight; lit=mix(lit,mix(uGlow.rgb,base*1.12,step(uGlow.a,shine))*mix(.86,1.,b),own*uNight);
+    lit+=vec3(.10,.16,.26)*rim*uNight; lit=mix(lit,mix(uGlow.rgb,base*1.12,step(uGlow.a,shine))*mix(.86,1.,b),own*max(uNight,uLit));
   #endif
   gl_FragColor=vec4(lit,1.);
 }`;
 const still={uPush:{value:new THREE.Vector4(0,-99,0,0)},uAmp:{value:0},uTurn:{value:0},uPh:{value:0},uL:{value:1}};
 function mat(kind,col,o={}){
-  const u={...G,uPush:still.uPush,...(o.f||still),uCol:{value:C(col)},uCol2:{value:C(o.col2??col)},uCol3:{value:C(o.col3??col)},uRays:{value:o.rays||0},uCheek:{value:o.cheek||V(99,99,99)},uCheekR:{value:o.cheekR||.01},uGloss:{value:o.gloss??0},uPale:{value:o.pale??0},uGlow:{value:o.glow?new THREE.Vector4(...C(o.glow).toArray(),1):new THREE.Vector4(0,0,0,0)}};
+  const u={...G,uPush:still.uPush,...(o.f||still),uCol:{value:C(col)},uCol2:{value:C(o.col2??col)},uCol3:{value:C(o.col3??col)},uRays:{value:o.rays||0},uCheek:{value:o.cheek||V(99,99,99)},uCheekR:{value:o.cheekR||.01},uGloss:{value:o.gloss??0},uPale:{value:o.pale??0},uLit:{value:0},uGlow:{value:o.glow?new THREE.Vector4(...C(o.glow).toArray(),1):new THREE.Vector4(0,0,0,0)}};
   return new THREE.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag(kind),side:o.outline?THREE.BackSide:THREE.FrontSide,
     defines:{FOG:o.fog?'1.':'0.',...(o.bend&&{BEND:1}),...(o.plant&&{PLANT:1}),...(o.outline&&{OUTLINE:1})}});
 }
@@ -951,7 +951,7 @@ const lampsIn=[]; // glowing things: {p,r,c}
 function light(real){ const m=moodNow(), k=calm<1?60:1.1; night=damp(night,m=='night'?1:0,k,real); dusk=damp(dusk,m=='sunset'?1:0,k,real); if(night<.003) night=0; if(dusk<.003) dusk=0; G.uNight.value=night; G.uDusk.value=dusk; document.body.classList.toggle('night',night>.5);
   lampsIn.length=0; if(night>0) for(const d of decors) for(const q of d.def.lights||[]) lampsIn.push({p:toWorld(d,q.p),r:q.r*unit(),c:q.c});
   for(const f of all) if(night>0&&f.light) lampsIn.push({p:f.g.position,r:f.light.r,c:f.light.c});
-  if(lampsIn.length>8) lampsIn.sort((a,b)=>a.p.distanceToSquared(look.f)-b.p.distanceToSquared(look.f)); for(let i=0;i<8;i++){ const a=lampsIn[i]; if(a){ G.uLamp.value[i].set(a.p.x,a.p.y,a.p.z,a.r); G.uLampC.value[i].fromArray(a.c); } else G.uLamp.value[i].w=.001; }
+  if(lampsIn.length>8) lampsIn.sort((a,b)=>a.p.distanceToSquared(look.f)-b.p.distanceToSquared(look.f)); if(night>0&&save?.extras?.lights&&strings) for(const q of strings.pools) if(lampsIn.length<8) lampsIn.push(q); for(let i=0;i<8;i++){ const a=lampsIn[i]; if(a){ G.uLamp.value[i].set(a.p.x,a.p.y,a.p.z,a.r); G.uLampC.value[i].fromArray(a.c); } else G.uLamp.value[i].w=.001; }
   dust.visible=night>.01; }
 // glowing plankton, only at night
 const dust=(()=>{ const n=150, g=new THREE.BufferGeometry(), a=new Float32Array(n*3), s=new Float32Array(n); for(let i=0;i<n;i++){ a[i*3]=Math.random()*2-1; a[i*3+1]=Math.random(); a[i*3+2]=Math.random(); s[i]=Math.random(); } g.setAttribute('position',new THREE.BufferAttribute(a,3)); g.setAttribute('s',new THREE.BufferAttribute(s,1));
@@ -973,11 +973,15 @@ const flurry=(()=>{ const n=320, g=new THREE.BufferGeometry(), a=new Float32Arra
   const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...G,uBox:{value:V(half*1.3,floor,top+1)},uZ:{value:new THREE.Vector2(Z0-3,Z1+5)},uSz:dust.material.uniforms.uSz},
     vertexShader:`attribute float s; uniform float uTime,uSz,uSnow; uniform vec3 uBox; uniform vec2 uZ; varying float a,r; void main(){ float h=fract(position.y-uTime*(.016+.014*s)); vec3 p=vec3(position.x*uBox.x+sin(uTime*(.3+s*.3)+s*50.)*.7,mix(uBox.y,uBox.z,h),mix(uZ.x,uZ.y,position.z)+cos(uTime*.27+s*70.)*.5); a=uSnow*smoothstep(0.,.05,h)*smoothstep(1.,.92,h)*.92; r=s*6.+uTime*(s-.5)*.8; vec4 mv=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min(40.,uSz*(.10+.13*s)/-mv.z); }`,
     fragmentShader:`uniform float uNight,uDusk; varying float a,r; void main(){ vec2 q=(gl_PointCoord-.5)*2.; q=mat2(cos(r),-sin(r),sin(r),cos(r))*q; float d=length(q), an=atan(q.y,q.x), arm=abs(sin(an*3.)); float k=max(smoothstep(.34,.26,d),smoothstep(1.,.92,d)*smoothstep(.30,.12,arm*d*1.6)); if(k*a<.01) discard; gl_FragColor=vec4(mix(mix(vec3(1.),vec3(1.,.92,.86),uDusk),vec3(.72,.82,1.),uNight),k*a); }`})); m.frustumCulled=false; m.renderOrder=4; m.visible=false; scene.add(m); return m; })();
-let strings=null; const BULBS=[['#ff7b7b','#ff9c8c'],['#ffd05a','#ffe58c'],['#7fd68f','#a8f0b0'],['#7fb6ff','#a8d0ff'],['#ff9fd0','#ffc0e4']];
-function swag(n,w,y,z,drop){ const L=[], per=9; for(let i=0;i<n;i++){ const x0=(-n/2+i)*w, P=Array.from({length:15},(_,k)=>{ const t=k/14; return V(x0+t*w,y-drop*4*t*(1-t),z); }); L.push([tube(P,.035,28),'#3f8f74']); for(let k=0;k<per;k++){ const t=(k+.5)/per, c=BULBS[(i*per+k)%5], q=V(x0+t*w,y-drop*4*t*(1-t),z); L.push([T(cyl(.055,.055,.10,10),q.x,q.y-.07,q.z),'#3f8f74'],[T(orb(.21).scale(.85,1.2,.85),q.x,q.y-.30,q.z),...c]); } } return kit(L); }
+let strings=null; const BULBS=[['#ff7b7b','#ffa08e'],['#ffd05a','#ffeb9a'],['#7fd68f','#b0f7b4'],['#7fb6ff','#b2d8ff'],['#ff9fd0','#ffc6e8']];
+let halos=null;
+function glowFor(list){ const n=list.length, g=new THREE.BufferGeometry(), a=[], c=[], s=[]; list.forEach(([x,y,z,col],i)=>{ a.push(x,y,z+.12); c.push(...C(col).toArray()); s.push(i*1.7%6.283); }); g.setAttribute('position',new THREE.Float32BufferAttribute(a,3)); g.setAttribute('hue',new THREE.Float32BufferAttribute(c,3)); g.setAttribute('s',new THREE.Float32BufferAttribute(s,1));
+  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...G,uSz:dust.material.uniforms.uSz,uTw:{value:calm<1?0:1}},vertexShader:`attribute vec3 hue; attribute float s; uniform float uTime,uSz,uTw; varying vec3 h; varying float a; void main(){ h=hue; a=.72+uTw*(.28*sin(uTime*1.7+s)*sin(uTime*.53+s*3.)); vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min(220.,uSz*1.05/-mv.z); }`,
+    fragmentShader:`uniform float uNight,uDusk; varying vec3 h; varying float a; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard; float k=pow(1.-d,2.4)*.95+.16*smoothstep(.62,.56,d); gl_FragColor=vec4(h*k*a*mix(mix(.16,.42,uDusk),1.,uNight),1.); }`})); m.frustumCulled=false; m.renderOrder=6; return m; }
+function swag(n,w,y,z,drop){ const L=[], per=9; swag.bulbs=[]; for(let i=0;i<n;i++){ const x0=(-n/2+i)*w, P=Array.from({length:15},(_,k)=>{ const t=k/14; return V(x0+t*w,y-drop*4*t*(1-t),z); }); L.push([tube(P,.035,28),'#3f8f74']); for(let k=0;k<per;k++){ const t=(k+.5)/per, c=BULBS[(i*per+k)%5], q=V(x0+t*w,y-drop*4*t*(1-t),z); L.push([T(cyl(.055,.055,.10,10),q.x,q.y-.07,q.z),'#3f8f74'],[T(orb(.21).scale(.85,1.2,.85),q.x,q.y-.30,q.z),...c]); swag.bulbs.push([q.x,q.y-.30,q.z,BULBS[(i*per+k)%5][0]]); } } return kit(L); }
 function extras(dt){ const e=save?.extras||{}, k=calm<1?60:1.2; G.uSnow.value=damp(G.uSnow.value,e.snow?1:0,k,dt); if(G.uSnow.value<.003) G.uSnow.value=0; flurry.visible=G.uSnow.value>0;
-  if(e.lights&&!strings){ const n=PHONE?3:4, z=Z0-2, span=halfAt(z)*1.86, w=span/n, hy=PHONE?9:8.2; strings=new THREE.Group(); strings.add(swag(n,w,floor+hy,z,1.5)); const P=[]; for(let i=0;i<=n;i++){ const x=(-n/2+i)*w; P.push([T(cyl(.13,.19,hy+.7,18),x,floor+hy/2+.2,z),'#d59a62'],[T(orb(.32),x,floor+hy+.75,z),'#ffd05a','#ffe9a0'],[T(ring(.17,.075).rotateX(Math.PI/2),x,floor+hy,z),'#fff0c8'],[T(orb(.7).scale(1.3,.55,1),x,floor+.05,z),'#a9b4e6'],[T(orb(.42).scale(1.3,.55,1),x+.75,floor+.03,z+.35),'#c9b4ea']); for(const y of [.28,.52,.76]) P.push([T(ring(.175,.045).rotateX(Math.PI/2),x,floor+hy*y,z),'#b87b48']); } strings.add(kit(P)); scene.add(strings); strings.traverse(m=>{ const u=m.material?.uniforms; if(u&&u.uGlow.value.w>0) (strings.lit??=[]).push(u); }); }
-  if(strings){ strings.visible=!!e.lights; if(e.lights) strings.lit.forEach((u,i)=>u.uGlow.value.w=.72+.28*Math.sin(G.uTime.value*1.3+i*1.9)); } }
+  if(e.lights&&!strings){ const n=PHONE?3:4, z=Z0-2, span=halfAt(z)*1.86, w=span/n, hy=PHONE?9:8.2; strings=new THREE.Group(); strings.add(swag(n,w,floor+hy,z,1.5)); halos=glowFor(swag.bulbs); strings.add(halos); strings.pools=Array.from({length:n},(_,i)=>({p:V((-n/2+i+.5)*w,floor+(PHONE?3.4:3.2),z+2.2),r:w*.78,c:[[1,.66,.46],[.95,.60,.78],[.62,.80,1],[1,.74,.44]][i%4]})); const P=[]; for(let i=0;i<=n;i++){ const x=(-n/2+i)*w; P.push([T(cyl(.13,.19,hy+.7,18),x,floor+hy/2+.2,z),'#d59a62'],[T(orb(.32),x,floor+hy+.75,z),'#ffd05a','#ffe9a0'],[T(ring(.17,.075).rotateX(Math.PI/2),x,floor+hy,z),'#fff0c8'],[T(orb(.7).scale(1.3,.55,1),x,floor+.05,z),'#a9b4e6'],[T(orb(.42).scale(1.3,.55,1),x+.75,floor+.03,z+.35),'#c9b4ea']); for(const y of [.28,.52,.76]) P.push([T(ring(.175,.045).rotateX(Math.PI/2),x,floor+hy*y,z),'#b87b48']); } strings.add(kit(P)); scene.add(strings); strings.traverse(m=>{ const u=m.material?.uniforms; if(u?.uGlow&&u.uGlow.value.w>0) (strings.lit??=[]).push(u); }); }
+  if(strings){ strings.visible=!!e.lights; if(e.lights) strings.lit.forEach((u,i)=>{ u.uGlow.value.w=.92+.08*Math.sin(G.uTime.value*1.3+i*1.9); u.uLit.value=.35+.35*dusk; }); } }
 
 /* ---------- water sounds, made in the browser ---------- */
 const sound={ctx:null,out:null,timer:0,on:false};
