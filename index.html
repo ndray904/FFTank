@@ -36,6 +36,25 @@ canvas:active{cursor:grabbing}
 .snd{display:flex;gap:14px;align-items:center}
 .snd input{flex:1;height:44px;accent-color:var(--coral)}
 .night #tip{color:#e8f2ff}
+#mood{max-height:calc(100% - 110px);overflow-y:auto}
+#mood #naph{margin-top:16px}
+.naps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.naps .btn{padding:4px 2px;font-size:16px}
+#bar [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.feeding canvas{cursor:cell}
+.love{color:#ff8fae;font-size:34px}
+#mist,#dim{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:#8fdcdb}
+.night #mist{background:#23417c}
+#dim{background:#050a18;transition:opacity 2s}
+#dim.on{opacity:.96;transition:opacity 25s linear}
+#calm{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:0 16px 40px}
+#calm p{position:relative;margin:0;padding:10px 20px;border-radius:24px;background:var(--paper);pointer-events:none;text-align:center}
+#calm .btn{position:relative;background:var(--paper)}
+#leave{position:absolute;inset:0;background:none;outline-offset:-6px}
+#calm p,#calm .btn{transition:opacity 1.2s}
+#calm.hush{cursor:none}#calm.hush #leave{cursor:none}
+#calm.hush p,#calm.hush .btn{opacity:0}
+.relaxing #bar,.relaxing #cam,.relaxing #purse,.relaxing #tip,.relaxing .gain{opacity:0;pointer-events:none}
 #edit strong{padding:0 6px 0 12px;font-size:20px}
 .z{width:44px;padding:0;font-size:24px;line-height:1}
 #purse{position:fixed;top:16px;right:16px;margin:0;background:var(--paper);border-radius:22px;padding:7px 18px;font-weight:800;font-size:20px;line-height:1.5}
@@ -76,7 +95,7 @@ canvas:active{cursor:grabbing}
 .free{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:22px}
 .free input{width:22px;height:22px;accent-color:var(--coral)}
 @media(min-width:601px){.open #cam{right:448px}.open #bar{left:calc(50% - 216px);max-width:calc(100% - 456px)}.open #toast{left:calc(50% - 216px)}}
-@media(max-width:600px){#cam{bottom:92px;right:12px}.open #cam{display:none}.editing #cam{bottom:128px}#panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:72%;border-radius:28px 28px 0 0}#bar{gap:5px;padding:7px}#bar .btn{padding:4px 11px;font-size:16px}#bar .z{padding:0;width:44px;font-size:24px}#edit{gap:6px}#edit .btn{padding:4px 12px;font-size:16px}#edit .z{padding:0;font-size:22px}#edit strong{flex:1 1 100%;text-align:center;padding:2px}.row{grid-template-columns:60px minmax(0,1fr) auto}.row canvas{width:60px;height:50px}}
+@media(max-width:600px){#cam{bottom:92px;right:12px}.open #cam{display:none}.editing #cam{bottom:128px}#panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:72%;border-radius:28px 28px 0 0}#bar{gap:5px;padding:7px}#bar .btn{padding:4px 10px;font-size:16px}#bar .z{padding:0;width:44px;font-size:24px}#edit{gap:6px}#edit .btn{padding:4px 12px;font-size:16px}#edit .z{padding:0;font-size:22px}#edit strong{flex:1 1 100%;text-align:center;padding:2px}.row{grid-template-columns:60px minmax(0,1fr) auto}.row canvas{width:60px;height:50px}}
 .rip{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:5px solid #fff;pointer-events:none;animation:rip 1.2s ease-out both}
 @keyframes rip{from{transform:scale(.1);opacity:.9}to{transform:scale(1);opacity:0}}
 #msg{position:fixed;inset:40% 24px auto;text-align:center}
@@ -85,10 +104,12 @@ canvas:active{cursor:grabbing}
 <body>
 <canvas id="c" role="img" aria-label="Cartoon fish swimming freely around a sunny tank"></canvas>
 <p id="msg">Filling the tank…</p>
-<p id="tip">Scroll or pinch to zoom, drag to move, and right-drag or twist two fingers to turn. Tap a fish to say hello, or pop pearl bubbles to earn pearls.</p>
+<p id="tip">Scroll or pinch to zoom, drag to move, and right-drag or twist two fingers to turn. Tap the water to call your fish, tap a fish to say hello, and pop pearl bubbles to earn pearls.</p>
 <p id="purse"><span class="pearl" aria-hidden="true"></span><span id="pearls">0</span><span hidden> pearls</span></p>
-<div id="bar"><button class="btn hot" id="shop">Shop</button><button class="btn" id="mine">My tank</button><button class="btn" id="call">Call fish</button><button class="btn" id="moodbtn" aria-expanded="false" aria-controls="mood">Mood</button></div>
-<section id="mood" aria-label="Mood" hidden><h2>Light</h2><div class="picks" role="group" aria-label="Light"><button class="btn" data-mood="day"><i style="background:linear-gradient(#a8ebe3,#4db8c4)"></i>Day</button><button class="btn" data-mood="sunset"><i style="background:linear-gradient(#ffcc99,#b8809e)"></i>Sunset</button><button class="btn" data-mood="night"><i style="background:linear-gradient(#335499,#162b5c)"></i>Night</button><button class="btn" data-mood="clock"><i style="background:linear-gradient(90deg,#8fdedd 50%,#1c3468 50%)"></i>By the clock</button></div><h2>Water sounds</h2><div class="snd"><button class="btn" id="snd" aria-pressed="false">Sound off</button><input id="vol" type="range" min="0" max="100" value="50" aria-label="Volume"></div></section>
+<div id="bar"><button class="btn hot" id="shop">Shop</button><button class="btn" id="mine">My tank</button><button class="btn" id="feed" aria-pressed="false">Feed</button><button class="btn" id="moodbtn" aria-expanded="false" aria-controls="mood">Mood</button><button class="btn" id="relax">Relax</button></div>
+<div id="mist"></div><div id="dim"></div>
+<div id="calm" hidden><button id="leave" aria-label="Stop relaxing"></button><p></p><button class="btn" id="wide">Full screen</button></div>
+<section id="mood" aria-label="Mood" hidden><h2>Light</h2><div class="picks" role="group" aria-label="Light"><button class="btn" data-mood="day"><i style="background:linear-gradient(#a8ebe3,#4db8c4)"></i>Day</button><button class="btn" data-mood="sunset"><i style="background:linear-gradient(#ffcc99,#b8809e)"></i>Sunset</button><button class="btn" data-mood="night"><i style="background:linear-gradient(#335499,#162b5c)"></i>Night</button><button class="btn" data-mood="clock"><i style="background:linear-gradient(90deg,#8fdedd 50%,#1c3468 50%)"></i>By the clock</button></div><h2>Water sounds</h2><div class="snd"><button class="btn" id="snd" aria-pressed="false">Sound off</button><input id="vol" type="range" min="0" max="100" value="50" aria-label="Volume"></div><h2 id="naph">Sleep timer for Relax mode</h2><div class="naps" role="group" aria-labelledby="naph"><button class="btn" data-nap="0">Off</button><button class="btn" data-nap="15">15 min</button><button class="btn" data-nap="30">30 min</button><button class="btn" data-nap="60">1 hour</button></div></section>
 <div id="cam" role="group" aria-label="View"><button class="btn z" id="tilt" aria-pressed="false" aria-label="Look from above" title="Look from above"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 17 12 12l9.5 5-9.5 5z"/><path d="M12 1.5v7M8.8 5.8 12 9l3.2-3.2"/></svg></button><button class="btn z" id="in" aria-label="Zoom in" title="Zoom in">+</button><button class="btn z" id="out" aria-label="Zoom out" title="Zoom out">−</button></div>
 <div id="edit" role="group" aria-label="Move decoration" hidden><strong></strong><button class="btn z" id="tl" aria-label="Turn left" title="Turn left">↺</button><button class="btn z" id="tr" aria-label="Turn right" title="Turn right">↻</button><button class="btn" id="store">Put away</button><button class="btn hot" id="done">Done</button></div>
 <div id="toast" role="status" hidden><span></span><button class="btn">Undo</button></div>
@@ -649,8 +670,9 @@ function reflect(){ const f=glass.fish; if(!f||!glass.at) return; const m=toWorl
 /* ---------- deciding what to do ---------- */
 function roam(f){ const l=lim(f), x=halfAt(0)-f.r*size; let nx=rnd(-x,x); if(Math.abs(nx-f.p.x)<x*.6) nx=f.p.x>0?rnd(-x,-x*.2):rnd(x*.2,x);
   inside(f,f.goal.set(nx,lerp(l.lo,l.hi,rnd(...f.band)),clamp(f.p.z+rnd(-4.5,4.5),Z0+.6,Z1))); }
-function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.rail=f.next=null; f.nap=false; f.state=s; f.face=null; f.nose=0; f.want=f.speed; f.done=false; const l=lim(f), right=Math.cos(f.yaw)>0;
+function begin(f,s,deco){ f.rail?.stop?.stop?.(); f.at?.users.delete(f); f.at=f.rail=f.next=null; f.nap=false; if(f.flake){ f.flake.by=null; f.flake=null; } f.state=s; f.face=null; f.nose=0; f.want=f.speed; f.done=false; const l=lim(f), right=Math.cos(f.yaw)>0;
   if(s=='wander'){ f.t=22; roam(f); }
+  if(s=='eat'){ f.t=60; f.want=f.speed*1.7; f.goal.copy(f.p); }
   if(s=='rest'){ f.t=rnd(5,10)*(1+(f.kind=='catfish'?0:1.5*night)); f.goal.copy(f.p); f.face=right?-.45:-2.7; }
   if(s=='greet'){ f.t=rnd(8,11)+(Z1-f.p.z)*1.3; inside(f,f.goal.set(f.p.x*.5+rnd(-.8,.8),lerp(l.lo,l.hi,f.kind=='catfish'?0:.45),Z1)); f.face=right?-1.15:-2.0; }
   if(s=='visit'){ f.t=rnd(7,11); f.want=f.speed*1.2; f.pal=pick(all.filter(o=>o!=f&&(f.kind!='catfish'||o.kind!='tetra'))); if(!f.pal) return begin(f,'wander'); }
@@ -694,12 +716,13 @@ function steer(f,dt){
 function live(dt){
   if(call&&(call.t-=dt)<0) call=null;
   for(const f of agents){
-    f.t-=dt; if(f.wait!==undefined&&(f.wait-=dt)<0){ delete f.wait; if(call&&!f.nap) begin(f,'come'); }
+    f.t-=dt; if(f.wait!==undefined&&(f.wait-=dt)<0){ delete f.wait; if(call&&!f.nap&&f.state!='eat') begin(f,'come'); }
     if(f.rail){ ride(f,dt); f.sleep=damp(f.sleep,f.nap?1:0,1.1,dt); continue; }
     if(f.next&&(f.dist<.42||f.dist<1.1&&(f.t<20||f.legs.length))){ if(f.legs.length) f.goal.copy(f.legs.shift()); else { const W=f.next.W; W[0]=f.p.clone(); f.rail={...f.next,W,t:0,curve:new THREE.CatmullRomCurve3(W,false,'catmullrom',.5)}; f.next=null; f.rail.go?.(); f.dist=9; continue; } }
     if(f.state=='visit'){ if(!all.includes(f.pal)){ begin(f,'wander'); continue; } del.subVectors(f.p,f.pal.p).setY((f.p.y-f.pal.p.y)*.4); if(del.lengthSq()<.01) del.set(1,0,0); inside(f,f.goal.copy(f.pal.p).addScaledVector(del.normalize(),(f.r+f.pal.r)*size*1.3)); f.look.subVectors(f.pal.p,f.p); }
     else if(f.face!==null&&f.dist<.5) f.look.set(0,.1,1); else f.look.subVectors(f.goal,f.p).setLength(1).add(V(0,0,.5));
     if(!f.done&&f.dist<.5&&(f.state=='greet'||f.state=='visit')){ f.done=true; if(Math.random()<.55) hello(f); }
+    if(f.state=='eat'&&f.flake){ f.goal.copy(f.flake.p); f.goal.y=clamp(f.goal.y,lim(f).lo-.3,lim(f).hi); f.look.subVectors(f.flake.p,f.p).normalize().add(V(0,0,.3)); f.want=Math.max(f.dist<1.3?.62:1.0,f.speed*(f.dist<1.3?1.1:1.7)); }
     if(f.t<0||f.state=='wander'&&f.dist<.45) choose(f);
     steer(f,dt); f.sleep=damp(f.sleep,f.state=='rest'&&f.spd<.12?1:0,.9,dt);
   }
@@ -715,7 +738,8 @@ function live(dt){
   del.normalize().multiplyScalar((s.pause>0?.08:.72*pace)*Math.min(1,d)); s.v.lerp(del,1-Math.exp(-1.1*dt)); s.p.addScaledVector(s.v,dt);
   s.av=damp(s.av,.05,.9,dt); s.a+=s.av*dt;
   const sp=s.v.length(), ca=Math.cos(s.a), sa=Math.sin(s.a);
-  for(const f of shoal){ const q=f.slot, wob=Math.sin(G.uTime.value*.6+f.seed)*.14, x=(q.x*ca-q.y*sa)*size*(1+wob)*s.tight, y=(q.x*sa+q.y*ca)*size*(1+wob)*s.tight;
+  for(const f of shoal){ if(f.flake){ f.goal.copy(f.flake.p); f.look.subVectors(f.goal,f.p); f.want=f.dist<.8?1.1:1.9; steer(f,dt); continue; }
+    const q=f.slot, wob=Math.sin(G.uTime.value*.6+f.seed)*.14, x=(q.x*ca-q.y*sa)*size*(1+wob)*s.tight, y=(q.x*sa+q.y*ca)*size*(1+wob)*s.tight;
     f.goal.set(s.p.x+x,s.p.y+y,s.p.z+q.z*size*(s.tight<.8?2:1)); const gap=f.goal.distanceTo(f.p); f.goal.addScaledVector(s.v,1.1); inside(f,f.goal); f.want=Math.min(2.6,sp*1.05+gap*.9); f.look.copy(s.v).add(V(0,0,.4)); steer(f,dt); f.sleep=0; }
 }
 
@@ -729,7 +753,7 @@ function pose(f,i,dt,t){
   f.F.uAmp.value=damp(f.F.uAmp.value,f.d.amp*(.42+.6*Math.min(1.3,go)),3,dt);
   f.F.uTurn.value=damp(f.F.uTurn.value,clamp(-f.yawV*.26,-.42,.42)*f.d.L,4,dt);
   g.position.copy(f.p); g.position.y+=Math.sin(t*.9+s*2)*(cat||f.nap?.012:.05);
-  let yaw=f.yaw+Math.sin(f.F.uPh.value)*.03*(.5+go), nose=f.pitch, roll=0, sc=size*(f.pop=Math.min(1,f.pop+dt*1.6),f.pop<1?Math.max(.01,1-Math.cos(f.pop*Math.PI*1.5)*(1-f.pop)*1.0-(1-f.pop)**3):1);
+  let yaw=f.yaw+Math.sin(f.F.uPh.value)*.03*(.5+go), nose=f.pitch, roll=0, sc=size*(1+.07*Math.abs(Math.sin((f.munch||0)*14)))*(f.pop=Math.min(1,f.pop+dt*1.6),f.pop<1?Math.max(.01,1-Math.cos(f.pop*Math.PI*1.5)*(1-f.pop)*1.0-(1-f.pop)**3):1);
   if(f.nose&&f.dist<.35) nose+=Math.sin(t*3.2)*.05;
   if(T<1&&calm==1){ const e=ease(T);
     if(f.kind=='goldfish'||f.kind=='gramma'){ roll=e*Math.PI*2; g.position.y+=bump*.2; }
@@ -757,7 +781,7 @@ function pose(f,i,dt,t){
 const cv=$('#c'), ray=new THREE.Raycaster(), plane=new THREE.Plane(V(0,0,1),-.3); let drag=null, idle=0;
 const wake=()=>{ idle=0; document.body.classList.remove('away'); };
 function ripple(x,y){ const r=document.createElement('i'); r.className='rip'; r.style.left=x+'px'; r.style.top=y+'px'; document.body.append(r); setTimeout(()=>r.remove(),1300); }
-function tap(x,y){ if(popPearl(x,y)) return; if(chosen){ const d=hitDecor(x,y); if(d!=chosen) select(d); return; } let best=null; for(const f of all){ const q=screen(f.p), px=Math.max(20,f.r*size*perUnit(f.p)*(f.kind=='tetra'?1.2:.85)); if(Math.hypot(q.x-x,q.y-y)<px&&(!best||f.p.z>best.p.z)) best=f; }
+function tap(x,y){ if(popPearl(x,y)) return; if(feeding>0){ const p=under(x,y).clone(); if(p.y<floor+2) p.y=floor+2.4; ripple(x,y); feeding=14; return sprinkle(p); } if(chosen){ const d=hitDecor(x,y); if(d!=chosen) select(d); return; } let best=null; for(const f of all){ const q=screen(f.p), px=Math.max(20,f.r*size*perUnit(f.p)*(f.kind=='tetra'?1.2:.85)); if(Math.hypot(q.x-x,q.y-y)<px&&(!best||f.p.z>best.p.z)) best=f; }
   if(best) return hello(best,1);
   const d=hitDecor(x,y); if(d) return d.def.tap?.(d)||select(d);
   ripple(x,y); ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera); const p=under(x,y).clone(); if(p.y<floor+.2) p.y=floor+1.5; callFish(p.clamp(V(-halfAt(p.z)*.85,floor+.6,Z0+1),V(halfAt(p.z)*.85,top-.8,Z1-1))); }
@@ -773,7 +797,6 @@ cv.onpointerup=e=>{ touch.delete(e.pointerId); if(drag&&drag.m<=8&&!drag.turn) t
 cv.onpointercancel=e=>{ touch.delete(e.pointerId); drag=moving=null; };
 cv.addEventListener('wheel',e=>{ e.preventDefault(); wake(); const px=e.deltaY*(e.deltaMode==1?30:1); zoomAt(e.clientX,e.clientY,Math.exp(clamp(px,-150,150)*(e.ctrlKey?.01:.0016))); },{passive:false});
 const step=k=>{ wake(); if(chosen){ const q=screen(tmp.copy(chosen.g.position).setY(floor+chosen.def.box[1]/2)); zoomAt(q.x,q.y,k); } else zoomAt(W/2,H/2,k); }; $('#tilt').onclick=()=>{ wake(); held=null; want.y=want.y>.3?0:.62; before=want.y; settle(); }; $('#in').onclick=()=>step(.75); $('#out').onclick=()=>step(1/.75); cv.onpointerleave=()=>mouse.on=0;
-$('#call').onclick=()=>{ wake(); const p=V(want.f.x,clamp(want.f.y,floor+1.6,top-1.6),clamp(want.f.z,Z0+2,Z1-1.5)), q=screen(p); ripple(q.x,q.y); callFish(p); };
 addEventListener('keydown',e=>{ wake(); if(keys(e)||e.target.matches?.('input')) return; if(!e.ctrlKey&&!e.metaKey){ if(e.key=='-'||e.key=='_') step(1/.75); if(e.key=='='||e.key=='+') step(.75); } const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key]; if(m&&!e.target.closest?.('#panel')) pan(...m); });
 
 /* ---------- what you own, saved in this browser and to your account ---------- */
@@ -782,10 +805,10 @@ const NAMES='Biscuit Marmalade Pip Noodle Waffles Clementine Bubbles Olive Puddi
 const MAXF=14, MAXT=10, MAXD=20, SKEY='fishtank-save'; let save, fresh=false, uid=1;
 const nid=()=>Date.now().toString(36)+(uid++).toString(36), clone=o=>JSON.parse(JSON.stringify(o));
 const newName=()=>pick(NAMES.filter(n=>!save.fish.some(f=>f.name==n)).concat(save.fish.length>=NAMES.length?NAMES:[]));
-function starter(){ save={v:1,at:0,pearls:120,free:false,mood:'day',sound:false,vol:50,fish:[],decor:[]}; for(const k of ['goldfish','puffer','angelfish','catfish','tetra','tetra','tetra','tetra','tetra']) save.fish.push({id:nid(),kind:k,pal:0,name:newName(),on:true}); return save; }
+function starter(){ save={v:1,at:0,pearls:120,free:false,mood:'day',sound:false,vol:50,nap:0,fish:[],decor:[]}; for(const k of ['goldfish','puffer','angelfish','catfish','tetra','tetra','tetra','tetra','tetra']) save.fish.push({id:nid(),kind:k,pal:0,name:newName(),on:true}); return save; }
 function tidy(o){ // accept only what we understand
   if(!o||o.v!==1||!Array.isArray(o.fish)||!Array.isArray(o.decor)) return null; const num=(x,a,b,d)=>Number.isFinite(x)?clamp(x,a,b):d; let f=0,t=0,q=0;
-  return {v:1,at:num(o.at,0,1e15,0),pearls:Math.round(num(o.pearls,0,99999,120)),free:!!o.free,mood:Object.hasOwn(MOODS,o.mood)?o.mood:'day',sound:!!o.sound,vol:num(o.vol,0,100,50),
+  return {v:1,at:num(o.at,0,1e15,0),pearls:Math.round(num(o.pearls,0,99999,120)),free:!!o.free,mood:Object.hasOwn(MOODS,o.mood)?o.mood:'day',sound:!!o.sound,vol:num(o.vol,0,100,50),nap:[15,30,60].includes(o.nap)?o.nap:0,
     fish:o.fish.filter(x=>x&&Object.hasOwn(FISH,x.kind)).slice(0,200).map(x=>({id:String(x.id),kind:x.kind,pal:num(0|x.pal,0,PAL[x.kind].length-1,0),name:String(x.name??'').slice(0,18),on:!!x.on&&(x.kind=='tetra'?++t<=MAXT:++f<=MAXF)})),
     decor:o.decor.filter(x=>x&&Object.hasOwn(DECOR,x.kind)).slice(0,200).map(x=>({id:String(x.id),kind:x.kind,fx:num(x.fx,-1,1,0),fz:num(x.fz,0,1,.5),rot:num(x.rot,-7,7,0),on:!!x.on&&++q<=MAXD}))}; }
 function restore(){ let o=null; try{ o=tidy(JSON.parse(localStorage.getItem(SKEY))); }catch(e){} fresh=!o; save=o||starter(); populate(); cloud(); }
@@ -826,15 +849,15 @@ function gurgle(ctx,bed,at,n){ let t=at; const base=rnd(320,700), pan=rnd(-.8,.8
 const volume=()=>1.5*(save.vol/100)**1.6;
 function soundOn(){ try{ if(!sound.ctx){ const C2=window.AudioContext||window.webkitAudioContext; if(!C2) return false; const c=sound.ctx=new C2(); sound.bed=waterbed(c); sound.out=c.createGain(); sound.out.gain.value=0; sound.bed.out.connect(sound.out); sound.out.connect(c.destination); }
     const c=sound.ctx; c.resume().catch(()=>{}); sound.on=true; sound.out.gain.cancelScheduledValues(c.currentTime); sound.out.gain.setTargetAtTime(volume(),c.currentTime,.6); clearInterval(sound.timer); let next=1; sound.timer=setInterval(()=>{ if(c.state!='running') return; sound.bed.low.frequency.setTargetAtTime(night>.5?300:420,c.currentTime,2); if((next-=.5)<=0){ next=rnd(1,night>.5?7:4.5); gurgle(c,sound.bed,c.currentTime+.03,0|rnd(1,7)); } },500); return true; }catch(e){ return false; } }
-function soundOff(){ sound.on=false; clearInterval(sound.timer); const c=sound.ctx; if(!c) return; sound.out.gain.setTargetAtTime(0,c.currentTime,.25); setTimeout(()=>{ if(!sound.on) c.suspend().catch(()=>{}); },1500); }
+function soundOff(fade=.25){ sound.on=false; clearInterval(sound.timer); const c=sound.ctx; if(!c) return; sound.out.gain.setTargetAtTime(0,c.currentTime,fade); setTimeout(()=>{ if(!sound.on) c.suspend().catch(()=>{}); },fade*6000); }
 function chirp(kind,at){ const c=sound.ctx; if(!sound.on||c?.state!='running') return; const t=c.currentTime+.01, p=at?clamp((screen(at).x/W-.5)*1.6,-.9,.9):0, b=sound.bed;
   if(kind=='pearl') for(const [i,f] of [880,1320,1760].entries()) blip(c,b,t+i*.07,f,.09,p,.28);
   if(kind=='hello') for(const [i,f] of [420,560].entries()) blip(c,b,t+i*.11,f,.12,p,.12);
-  if(kind=='call') gurgle(c,b,t,5); if(kind=='chest') gurgle(c,b,t,14); if(kind=='clam') gurgle(c,b,t,3); }
+  if(kind=='call') gurgle(c,b,t,5); if(kind=='chest') gurgle(c,b,t,14); if(kind=='feed') for(let i=0;i<9;i++) blip(c,b,t+i*.05+rnd(0,.03),rnd(1100,1900),.035,p+rnd(-.1,.1),.05); if(kind=='munch') for(const i of [0,1]) blip(c,b,t+i*.09,rnd(260,340),.07,p,.06); if(kind=='clam') gurgle(c,b,t,3); }
 for(const n of ['pointerup','keydown']) addEventListener(n,()=>{ if(save?.sound&&(!sound.on||sound.ctx?.state!='running')) soundOn(); });
 
 /* ---------- the mood panel ---------- */
-function moodUI(){ for(const b of document.querySelectorAll('[data-mood]')) b.setAttribute('aria-pressed',b.dataset.mood==save.mood); $('#snd').setAttribute('aria-pressed',save.sound); $('#snd').textContent=save.sound?'Sound on':'Sound off'; $('#vol').value=save.vol; $('#vol').disabled=!save.sound; }
+function moodUI(){ for(const b of document.querySelectorAll('[data-mood]')) b.setAttribute('aria-pressed',b.dataset.mood==save.mood); $('#snd').setAttribute('aria-pressed',save.sound); $('#snd').textContent=save.sound?'Sound on':'Sound off'; $('#vol').value=save.vol; $('#vol').disabled=!save.sound; for(const b of document.querySelectorAll('[data-nap]')) b.setAttribute('aria-pressed',+b.dataset.nap==save.nap); }
 $('#moodbtn').onclick=()=>{ const p=$('#mood'); p.hidden=!p.hidden; $('#moodbtn').setAttribute('aria-expanded',!p.hidden); if(!p.hidden){ if(!$('#panel').hidden) showPanel(null); $('#tip').hidden=true; moodUI(); } };
 for(const b of document.querySelectorAll('[data-mood]')) b.onclick=()=>{ save.mood=b.dataset.mood; keep(); moodUI(); };
 $('#snd').onclick=()=>{ save.sound=!save.sound; if(save.sound){ if(!soundOn()){ save.sound=false; say('This browser could not start the sound.'); } } else soundOff(); keep(); moodUI(); };
@@ -846,6 +869,51 @@ function pearls(dt,t){ if((nextPearl-=dt)<0&&pearlsUp.length<3){ nextPearl=rnd(1
   for(const p of [...pearlsUp]){ p.y+=dt*.55*zoom**.7; const s=zoom**.55; p.g.position.set(p.x*(halfAt(p.z)-.5)+Math.sin(t*.8+p.s)*.25,p.y,p.z); p.g.scale.setScalar(s); if(p.y>top+.3) collect(p,2); } }
 function collect(p,n){ pearlsUp.splice(pearlsUp.indexOf(p),1); const q=screen(p.g.position); trash(p.g.children[0]); p.g.removeFromParent(); save.pearls+=n; keep(); if(n>2) chirp('pearl',p.g.position); if(n>2||!document.body.classList.contains('away')){ const e=document.createElement('b'); e.className='gain'; e.textContent='+'+n; e.style.left=q.x+'px'; e.style.top=Math.max(50,q.y)+'px'; document.body.append(e); setTimeout(()=>e.remove(),1400); } buttons(); }
 function popPearl(x,y){ for(const p of pearlsUp){ const q=screen(p.g.position), r=Math.max(30,.42*zoom**.55*perUnit(p.g.position)); if(Math.hypot(q.x-x,q.y-y)<r){ collect(p,5); return true; } } return false; }
+
+/* ---------- feeding ---------- */
+const flakes=[], flakeGeo=new THREE.SphereGeometry(.12,14,10).scale(1.15,.5,.9), flakeMat=['#ff8a5c','#ffd05a','#f56f8c','#9bd86a'].map(c=>{ const m=mat('flat',c); m.uniforms.uPale.value=1; return m; }), MAXFLAKE=60; let feeding=0;
+function sprinkle(p,n=9){ for(let i=0;i<n&&flakes.length<MAXFLAKE;i++){ const m=new THREE.Mesh(flakeGeo,flakeMat[i%4]), a=i*2.4, r=.25+.28*Math.sqrt(i); m.position.set(p.x+Math.cos(a)*r,Math.min(top-.3,p.y+rnd(0,.7)),p.z+Math.sin(a)*r*.8); m.position.x=clamp(m.position.x,-halfAt(m.position.z)+.8,halfAt(m.position.z)-.8); m.rotation.set(rnd(0,3),rnd(0,6),0); m.scale.setScalar(.01); scene.add(m); flakes.push({m,p:m.position,s:rnd(0,9),v:rnd(.34,.52),age:0,rest:false,by:null}); } chirp('feed',p);
+  for(const f of all) f.notice=f.kind=='tetra'?rnd(3,5.5):f.speed>.7?rnd(1.2,2.4):(1-f.bold)*1.2+rnd(.1,.5); } // slow swimmers get a head start
+function dropFlake(k){ const i=flakes.indexOf(k); if(i<0) return; flakes.splice(i,1); k.gone=true; if(k.by){ k.by.flake=null; k.by=null; } scene.remove(k.m); }
+const mouthOf=(f,o)=>{ const m=(f.d.at?.[0]||0)+f.d.L; return o.set(Math.cos(f.yaw)*Math.cos(f.pitch),Math.sin(f.pitch),-Math.sin(f.yaw)*Math.cos(f.pitch)).multiplyScalar(m*size*.95).add(f.p); };
+function graze(dt){ // food sinks and settles; peckish fish pick a flake each
+  if(feeding>0&&(feeding-=dt)<=0) feedMode(false);
+  for(const k of [...flakes]){ k.age+=dt; const p=k.p; if(!k.rest){ p.y-=k.v*dt; p.x+=Math.sin(k.age*1.7+k.s)*.16*dt; p.z+=Math.cos(k.age*1.3+k.s)*.12*dt; k.m.rotation.x+=dt*.8; if(p.y<floor+.07){ p.y=floor+.07; k.rest=true; } else if(all[0]) for(const d of decors) if(depth(all[0],d,p,0,0,dot3,.06)>.01){ k.rest=true; break; } if(k.rest){ k.age=0; k.m.rotation.x=0; } }
+    k.m.scale.setScalar(Math.min(1,k.rest?Math.max(.01,Math.min(1,(32-k.age)/3)):k.age*3+.01)); if(k.rest&&k.age>32) dropFlake(k); }
+  for(const f of all){ f.full=Math.max(0,(f.full||0)-dt/240); f.munch=Math.max(0,(f.munch||0)-dt);
+    if(f.flake){ const k=f.flake, m=mouthOf(f,tmpV).distanceTo(k.p); f.chase-=dt; if(m<.34||f.p.distanceTo(k.p)<f.d.L*size*.75){ dropFlake(k); eaten(f); } else if(f.chase<0){ (f.skip??=new Set()).add(k); k.by=null; f.flake=null; } }
+    if(f.flake||!flakes.length||f.full>=1||f.rail||f.nap||(f.notice-=dt)>0) continue; let best=null,bd=1e9; const l=lim(f);
+    for(const k of flakes){ if(k.by||f.skip?.has(k)||k.p.y<l.lo-.58||k.p.y>l.hi+.5) continue; const q=f.p.distanceTo(k.p); if(q<bd) bd=q,best=k; }
+    if(best){ if(f.kind!='tetra') begin(f,'eat'); f.flake=best; best.by=f; f.chase=5+bd/(f.speed*pace)*1.5; } else if(f.state=='eat') begin(f,'wander'); }
+  for(const f of agents) if(f.state=='eat'&&!f.flake&&(!flakes.length||f.full>=1)) begin(f,'wander'); }
+function eaten(f){ f.ate=(f.ate||0)+1; f.full+=f.kind=='tetra'?.34:.2; f.munch=.45; f.notice=f.kind=='tetra'?rnd(2.5,4.5):rnd(.3,1); chirp('munch',f.p); if(f.full>=1){ if(!relaxing){ const q=screen(f.p), e=document.createElement('b'); e.className='gain love'; e.textContent='\u2665'; e.style.left=q.x+'px'; e.style.top=q.y-20+'px'; document.body.append(e); setTimeout(()=>e.remove(),1500); } if(f.kind!='tetra') setTimeout(()=>all.includes(f)&&hello(f),500); } }
+function feedMode(on){ feeding=on?14:0; $('#feed').setAttribute('aria-pressed',!!on); document.body.classList.toggle('feeding',!!on); if(on) say('Tap the water to sprinkle more food.'); }
+$('#feed').onclick=()=>{ wake(); if(feeding>0) return feedMode(false); if(!$('#mood').hidden) $('#moodbtn').click(); if(!$('#panel').hidden) showPanel(null); feedMode(true); $('#tip').hidden=true; const w=want, hi=w.f.y+w.d*TAN*.55, p=V(w.f.x,clamp(hi,floor+2,top-.6),clamp(w.f.z,Z0+2,Z1-1.5)); sprinkle(p,12); };
+
+/* ---------- Relax mode: no buttons, a slow wandering camera, and an optional sleep timer ---------- */
+let relaxing=false, shot=null, resting=0, asleep=0, homeView=null, wakeLock=null;
+const lens=V(0,0), probe=V(0,0);
+function blocked(w){ facing(w,lens).multiplyScalar(w.d).add(w.f); let bad=0; for(let i=0;i<=14;i++){ probe.lerpVectors(lens,w.f,i/14); const near=i/14*w.d; if(w.d-near<w.clear) break; for(const d of decors){ if(d==w.skip) continue; if(all[0]&&depth(all[0],d,probe,0,0,dot3,.5)>.01){ bad++; break; } } } return bad; }
+function newShot(){ const last=shot?.kind, kinds=['wide','fish','fish','decor'].filter(k=>(k!='fish'||agents.length)&&(k!='decor'||decors.length)&&(k!='wide'||last!='wide')), kind=!shot?'wide':pick(kinds); let best=null,bb=1e9;
+  for(let i=0;i<12&&bb>0;i++){ const s={kind,t:0,len:rnd(24,34),dir:Math.random()<.5?1:-1}; if(kind=='wide'){ s.f=V(rnd(-2,2),-1.2,rnd(-4,-1)); s.d=D*rnd(.62,.80); s.x=rnd(-.15,.15); s.y=rnd(.0,.14); s.turn=.34; s.clear=s.d*.35; }
+    if(kind=='fish'){ s.fish=pick(agents.filter(f=>f!=shot?.fish).concat(agents.length<2?agents:[])); s.f=s.fish.p.clone(); s.d=rnd(8.5,12); s.x=rnd(-.5,.5); s.y=rnd(-.04,.14); s.turn=.22; s.clear=1.5; }
+    if(kind=='decor'){ const d=pick(decors.filter(d=>d!=shot?.decor).concat(decors.length<2?decors:[])), b=d.def.box; s.decor=s.skip=d; s.f=d.g.position.clone().setY(floor+Math.max(1.3,b[1]*.5)); s.d=Math.max(9,Math.max(b[1],b[0]/camera.aspect)*2.7); s.x=clamp(d.rec.rot+rnd(-.35,.35),-.7,.7); s.y=rnd(.0,.16); s.turn=.42; s.clear=Math.max(b[0],b[2])*.6; }
+    let q=0; for(const e of [-.5,0,.5]) q+=blocked({f:s.f,d:s.d,x:s.x+e*s.turn*s.dir,y:s.y,clear:s.clear,skip:s.skip}); if(q<bb){ bb=q; best=s; } }
+  return best; }
+function aimShot(w,s){ const k=ease(clamp(s.t/s.len,0,1)); w.f.copy(s.f); w.d=s.d*(s.kind=='fish'?1-.12*k:1-.06*k); w.x=s.x+(k-.5)*s.turn*s.dir; w.y=s.y; }
+function drift(real){ // moves the camera while relaxing
+  if(!relaxing) return; resting+=real; if(save.nap&&!asleep&&resting>save.nap*60) nodOff(); if(asleep) asleep+=real; if(calm<1) return;
+  shot.t+=real; if(shot.fish){ if(!all.includes(shot.fish)) shot.t=shot.len; else shot.f.lerp(shot.fish.p,1-Math.exp(-1.6*real)); if(shot.t>3&&(0|shot.t*2)!=(0|(shot.t-real)*2)){ const w={...look,f:look.f,clear:1.5}; shot.hid=blocked(w)?(shot.hid||0)+1:0; if(shot.hid>4) shot.t=Math.max(shot.t,shot.len-.9); } }
+  $('#mist').style.opacity=shot.next||shot.t>shot.len-1.1?1:0;
+  if(shot.t>shot.len){ shot=newShot(); aimShot(want,shot); settle(); look.f.copy(want.f); look.d=want.d; look.x=want.x; look.y=want.y; } else { aimShot(want,shot); settle(); } }
+function relax(on){ if(on==relaxing) return; relaxing=on; document.body.classList.toggle('relaxing',on); $('#calm').hidden=!on; $('#mist').style.opacity=0; $('#dim').classList.remove('on'); held=null; resting=asleep=0;
+  if(on){ select(null); showPanel(null); $('#mood').hidden=true; $('#moodbtn').setAttribute('aria-expanded',false); $('#toast').hidden=true; feedMode(false); mouse.on=0; homeView={f:want.f.clone(),d:want.d,x:want.x,y:want.y}; shot=null; shot=newShot(); $('#calm').classList.remove('hush'); clearTimeout(relax.t); relax.t=setTimeout(()=>$('#calm').classList.add('hush'),5000); $('#calm p').textContent=save.nap?`Tap anywhere to stop. The tank goes to sleep in ${save.nap} minutes.`:'Tap anywhere to stop.'; $('#leave').focus({preventScroll:true}); navigator.wakeLock?.request?.('screen').then(l=>{ relaxing?wakeLock=l:l.release(); }).catch(()=>{}); if(save.sound) soundOn(); }
+  else { Object.assign(want,{d:homeView.d,x:homeView.x,y:homeView.y}); want.f.copy(homeView.f); settle(); wakeLock?.release?.().catch(()=>{}); wakeLock=null; if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); if(save.sound) soundOn(); wake(); $('#relax').focus({preventScroll:true}); } }
+function nodOff(){ asleep=.01; $('#dim').classList.add('on'); soundOff(6); wakeLock?.release?.().catch(()=>{}); wakeLock=null; }
+$('#relax').onclick=()=>relax(true); $('#leave').onclick=()=>relax(false);
+$('#wide').hidden=!document.documentElement.requestFullscreen; $('#wide').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else document.documentElement.requestFullscreen().catch(()=>{ $('#wide').hidden=true; }); };
+$('#calm').onpointermove=()=>{ $('#calm').classList.remove('hush'); clearTimeout(relax.t); relax.t=setTimeout(()=>$('#calm').classList.add('hush'),2500); };
+for(const b of document.querySelectorAll('[data-nap]')) b.onclick=()=>{ save.nap=+b.dataset.nap; keep(); moodUI(); };
 
 /* ---------- arranging decorations ---------- */
 let chosen=null, moving=null, undo=null, toastT=0;
@@ -870,7 +938,7 @@ $('#toast button').onclick=doUndo;
 function stow(rec){ const d=decors.find(d=>d.rec==rec); offer(clone(rec)); if(d){ if(chosen==d) select(null); removeDecor(d); } rec.on=false; keep(); refresh(); say(DECOR[rec.kind].name+' put away',true); }
 function place(rec){ if(decors.length>=MAXD) return say('The sand is full. Put something away first.'); [rec.fx,rec.fz]=spare(rec.kind); rec.on=true; const d=addDecor(rec); keep(); refresh(); select(d); say('Drag it where you like, then press Done.'); const p=toWorld(d,[0,1.4,2]); callFish(p); }
 $('#tl').onclick=()=>turn(-.26); $('#tr').onclick=()=>turn(.26); $('#store').onclick=()=>stow(chosen.rec); $('#done').onclick=()=>{ select(null); $('#toast').hidden=true; $('#shop').focus({preventScroll:true}); };
-function keys(e){ if(e.key=='Escape'){ if(!$('#mood').hidden) $('#moodbtn').click(); else if(chosen) select(null); else if(!$('#panel').hidden) shut(); return true; }
+function keys(e){ if(relaxing){ if(e.key=='Escape') relax(false); return true; } if(e.key=='Escape'){ if(feeding>0) feedMode(false); else if(!$('#mood').hidden) $('#moodbtn').click(); else if(chosen) select(null); else if(!$('#panel').hidden) shut(); return true; }
   if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!e.target.matches?.('input')){ e.preventDefault(); doUndo(); return true; }
   if(chosen){ const m={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key]; if(m){ e.preventDefault(); nudge(...m); return true; } } return false; }
 
@@ -916,8 +984,8 @@ function frame(real){
   const dt=real*(calm<1?.45:1), t=G.uTime.value+=dt;
   for(const d of decors){ d.pop=Math.min(1,d.pop+real*2); const e=1+Math.sin(d.pop*Math.PI)*.12*(1-d.pop); d.g.scale.setScalar(unit()*Math.max(.01,ease(d.pop))*e); d.def.tick?.(d,dt,t); }
   if((beat=(beat+1)%6)==0){ const d=decors.find(d=>!solids[d.rec.kind]); if(d) solid(d.rec.kind); }
-  light(real); live(dt); all.forEach((f,i)=>pose(f,i,dt,t));
-  const g=1-Math.exp(-(calm<1?60:7)*real); look.f.lerp(want.f,g); look.d+=(want.d-look.d)*g; look.x+=(want.x-look.x)*g; look.y+=(want.y-look.y)*g;
+  light(real); graze(dt); live(dt); all.forEach((f,i)=>pose(f,i,dt,t));
+  if(relaxing&&asleep>27) return; drift(real); const g=1-Math.exp(-(calm<1?60:relaxing?(shot.t<6&&shot.kind=='wide'&&resting<8?.9:2.2):7)*real); look.f.lerp(want.f,g); look.d+=(want.d-look.d)*g; look.x+=(want.x-look.x)*g; look.y+=(want.y-look.y)*g;
   const sway=calm<1?0:Math.sin(t*.07)*.03*Math.min(1,look.d/D); look.x+=sway; camera.position.copy(look.f).addScaledVector(facing(look,tmpV),look.d); look.x-=sway; camera.lookAt(look.f); camera.updateMatrixWorld();
   bg.material.uniforms.uUp.value=(Math.tan(TILT+look.y)-Math.tan(TILT))/(2*TAN); dust.material.uniforms.uSz.value=H*Math.min(devicePixelRatio||1,2)/TAN; G.uD.value=camera.position.z; G.uPx.value=2*TAN/H*clamp(H/800,.62,1.25)*Math.min(1.35,(6.6/(look.d*2*TAN))**.45);
   for(const b of bubbles){ b.y+=b.v*dt; if(b.y>1) b.y=0; b.m.position.set(b.x*half*1.1+Math.sin(t+b.x*9)*.12,floor+b.y*(top-floor)*1.5,b.z*zoom); b.m.scale.setScalar(b.r*zoom**.4*(1+.4*b.y)); }
@@ -929,7 +997,7 @@ build(); layout(); try{ localStorage.removeItem('fishtank-zoom'); }catch(e){} ad
 school.p.set(half*.35,floor*.3,.2); school.goal.set(-half*.4,.3,0); school.t=9;
 restore();
 let last=performance.now(); msg.remove(); renderer.setAnimationLoop(n=>{ const dt=Math.min(.05,Math.max(0,(n-last)/1000)); last=n; frame(dt); });
-window.__tank={solid,depth,hull,MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
+window.__tank={flakes,sprinkle,relax,graze,drift,blocked,newShot,get shot(){return shot},get asleep(){return asleep},feedMode,solid,depth,hull,MAXF,FISH,snap,S,waterbed,gurgle,sound,setMood:m=>{ save.mood=m; night=m=='night'?1:0; dusk=m=='sunset'?1:0; },orbit,zr,get Z(){return[Z0,Z1]},decors,school,get save(){return save},buy,glass,select,refresh,begin,hello,renderer,DECOR,hitDecor,seat,info:()=>renderer.info.render,pearlAt:()=>{ const p=pearlsUp[0]; if(!p) return null; const q=screen(p.g.position); return [q.x,q.y]; },look,want,screen,zoomAt,pan,under,all,agents,shoal,live,halfAt,lim,callFish,V,get size(){return size},frame};
 </script>
 </body>
 </html>
