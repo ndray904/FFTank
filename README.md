@@ -9,6 +9,7 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 ## What's inside
 
 - **17 kinds of creature**, from goldfish and tetras to a sea turtle, a baby axolotl and a little otter, each in three colors
+- **A special habit for each one**: the otter floats on its back, the crab dances to the music, and the tetras draw a heart together
 - **36 decorations** that fish swim through, nap on, hide in and explore
 - **Four seasonal sets** for spring, summer, fall and winter, each with decorations, two new friends, things to wear, drifting petals, fireflies, leaves or snow, and a garland to hang
 - **Shop and My Tank**, paid for with pearls from drifting bubbles, or set everything to free
@@ -26,6 +27,7 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 | Move the view | Drag |
 | Turn the view | Right-drag, or twist two fingers |
 | Say hello | Tap a fish |
+| See its special habit | Tap a fish twice |
 | Call the fish | Tap the water |
 | Move a decoration | Tap it, then drag |
 
