@@ -8,8 +8,9 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 
 ## What's inside
 
-- **11 kinds of sea creature**, from goldfish and tetras to a sea turtle, a jellyfish and a baby narwhal, each in three colors
-- **18 decorations** that fish swim through, nap on, hide in and explore, including a winter set
+- **17 kinds of creature**, from goldfish and tetras to a sea turtle, a baby axolotl and a little otter, each in three colors
+- **36 decorations** that fish swim through, nap on, hide in and explore
+- **Four seasonal sets** for spring, summer, fall and winter, each with decorations, two new friends, things to wear, drifting petals, fireflies, leaves or snow, and a garland to hang
 - **Shop and My Tank**, paid for with pearls from drifting bubbles, or set everything to free
 - **Feeding**, with fish that open wide, gulp and chew
 - **Light moods**: day, sunset, night, or by the clock
