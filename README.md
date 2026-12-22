@@ -1,0 +1,41 @@
+# Friendly Fish Tank
+
+A cozy virtual aquarium that runs in the browser. Soft, toon-shaded cartoon fish swim by themselves in a 3D reef, each with its own personality, and play with the decorations you place for them. There's nothing to win and nobody goes hungry: it's made for relaxing.
+
+## Try it
+
+Open `index.html` in a recent browser. There's nothing to install or build, but you need an internet connection, because the 3D library and font load from the web.
+
+## What's inside
+
+- **11 kinds of sea creature**, from goldfish and tetras to a sea turtle, a jellyfish and a baby narwhal, each in three colors
+- **18 decorations** that fish swim through, nap on, hide in and explore, including a winter set
+- **Shop and My Tank**, paid for with pearls from drifting bubbles, or set everything to free
+- **Feeding**, with fish that open wide, gulp and chew
+- **Light moods**: day, sunset, night, or by the clock
+- **Water sounds and soft music**, all generated live in the browser
+- **Relax mode**, with a slow wandering camera and a sleep timer
+- **An open sea** beyond the tank, with passing shoals, a whale and a hidden temple
+
+## Controls
+
+| To | Do this |
+|---|---|
+| Zoom | Scroll, pinch, or use + and − |
+| Move the view | Drag |
+| Turn the view | Right-drag, or twist two fingers |
+| Say hello | Tap a fish |
+| Call the fish | Tap the water |
+| Move a decoration | Tap it, then drag |
+
+## How it's built
+
+Everything is in `index.html`: plain JavaScript with [Three.js](https://threejs.org) and no build step. The fish, decorations, scenery, sounds and music are all made in code, so there are no image, model or audio files.
+
+Your tank is saved in your browser. When the page runs as a Claude artifact, it also saves to your Claude account.
+
+`extras/meet-the-fish.html` is the original character sheet, where the first five fish were designed.
+
+## Credits
+
+Imagined and directed by ndray904, and built with Claude.
