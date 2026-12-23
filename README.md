@@ -25,7 +25,8 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 - **Lively or gentle motion**: follows your device, or choose under Mood
 - **Stays smooth**: picture sharpness adjusts itself to your device, or choose Sharpest or Fastest under Mood
 - **The surface**, with clouds, a setting sun, or a moon and stars above it, and rings and splashes where friends float, dip and leap
-- **Life at the surface**: gentle rain that comes and goes, drifting ice for the penguin to slide off, and shooting stars on some nights
+- **Life at the surface**: gentle rain that comes and goes, drifting ice for the penguin to slide off, lily pads with a hopping frog, golden leaf boats with tiny sailors, and shooting stars on some nights
+- **Photo mode** with Plain, Print, Postcard and Storybook styles, a Smile! button, and captions that say what is really happening
 - **An open sea** beyond the tank, with passing shoals, a whale and a hidden temple
 
 ## Controls
