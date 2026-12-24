@@ -29,6 +29,8 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 - **Photo mode** with Plain, Print, Postcard and Storybook styles, a Smile! button, and captions that say what is really happening
 - **A tank diary** that fills itself in with friendships, visitors, new arrivals and first times, and keeps your photos and notes
 - **Holiday presents** that appear on the sand on December 23, one for everybody, to open from Christmas morning until January 6
+- **Birthdays** for every fish, with a party hat, a cake and a song. Change the date to any day you like in My Tank
+- **Fireworks** over the water: little ones from the winter shop, and a countdown and full show at New Year
 - **An open sea** beyond the tank, with passing shoals, a whale and a hidden temple
 
 ## Controls
