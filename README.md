@@ -31,6 +31,8 @@ Open `index.html` in a recent browser. There's nothing to install or build, but 
 - **Holiday presents** that appear on the sand on December 23, one for everybody, to open from Christmas morning until January 6
 - **Birthdays** for every fish, with a party hat, a cake and a song. Change the date to any day you like in My Tank
 - **Fireworks** over the water: little ones from the winter shop, and a countdown and full show at New Year
+- **Dance Night** in the Mood menu: a mirror ball, colored lights, a new tune, and moves for everybody
+- **Treasure maps**, one a day, drawn from your own tank, with twelve treasures to dig up and collect
 - **An open sea** beyond the tank, with passing shoals, a whale and a hidden temple
 
 ## Controls
